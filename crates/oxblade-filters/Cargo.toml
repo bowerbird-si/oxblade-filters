@@ -1,0 +1,20 @@
+[package]
+name = "oxblade-filters"
+description = "Rust port of conedevelopment/blade-filters: pipe filters inside Blade echoes, such as {{ $name | upper }}, with built-in and custom filters, for oxblade."
+documentation = "https://docs.rs/oxblade-filters"
+readme = "README.md"
+keywords = ["oxblade-filters", "blade-filters", "conedevelopment"]
+categories = ["web-programming"]
+include = ["src/**", "examples/**", "README.md", "LICENSE", "NOTICE", "Cargo.toml"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true
