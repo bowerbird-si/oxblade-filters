@@ -1,0 +1,17 @@
+{
+  "cases": [
+    { "id": "resolve-string", "call": "currency", "args": ["1", "X"] },
+    { "id": "resolve-builtin-upper-case", "call": "CURRENCY", "args": ["1", "X"] },
+    { "id": "resolve-str-method", "call": "slug", "args": ["a b"] },
+    { "id": "resolve-str-method-upper-case", "call": "SLUG", "args": ["a b"] },
+    { "id": "resolve-str-method-capitalized", "call": "Slug", "args": ["a b"] },
+    { "id": "resolve-missing", "call": "this_filter_does_not_exist", "args": ["x"] },
+    { "id": "resolve-missing-php-function", "call": "strtolower", "args": ["A"] },
+    { "id": "resolve-macro", "call": "exclaim", "args": ["hi"], "macros": ["blade-exclaim"] },
+    { "id": "resolve-macro-upper-case", "call": "Exclaim", "args": ["hi"], "macros": ["blade-exclaim"] },
+    { "id": "resolve-str-macro", "call": "shout", "args": ["hi"], "macros": ["str-shout"] },
+    { "id": "resolve-str-macro-upper-case", "call": "SHOUT", "args": ["hi"], "macros": ["str-shout"] },
+    { "id": "resolve-macro-shadows-str-method", "call": "slug", "args": ["a b"], "macros": ["blade-slug-override"] },
+    { "id": "resolve-builtin-wins-over-macro", "call": "trim", "args": [" a "], "macros": ["blade-trim-shadow"] }
+  ]
+}
