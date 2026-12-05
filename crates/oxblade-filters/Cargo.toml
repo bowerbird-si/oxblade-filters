@@ -14,7 +14,18 @@ repository.workspace = true
 homepage.workspace = true
 authors.workspace = true
 
+[features]
+default = ["blade"]
+blade = ["dep:oxblade"]
+laravel = ["blade", "dep:laravel-rust", "dep:oxblade-laravel"]
+
 [dependencies]
+laravel-rust = { version = "0.2", default-features = false, optional = true }
+oxblade = { version = "0.2", optional = true }
+oxblade-laravel = { version = "0.2", optional = true }
+
+[dev-dependencies]
+serde_json = "1"
 
 [lints]
 workspace = true
