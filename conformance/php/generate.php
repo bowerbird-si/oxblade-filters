@@ -28,13 +28,21 @@ set_error_handler(static function (int $level, string $message, string $file = '
     return false;
 });
 
-/** Filters a case can define by name before it runs: a filter macro that shadows a Str method, and a Str macro. */
-const MACROS = [
-    'blade-exclaim' => [BladeFilters::class, 'exclaim', fn ($value, $suffix = '!') => $value . $suffix],
-    'blade-wrap' => [BladeFilters::class, 'wrap', fn ($value, $before = '[', $after = ']') => $before . $value . $after],
-    'blade-upper-shadow' => [BladeFilters::class, 'upper', fn ($value) => 'macro:' . $value],
-    'str-shout' => [Str::class, 'shout', fn ($value) => mb_strtoupper($value) . '!'],
-];
+/**
+ * Macros a case can define by name before it runs. Each is removed again after the case.
+ *
+ * @return array<string, array{class-string, string, callable}>
+ */
+function macros(): array
+{
+    return [
+        'blade-exclaim' => [BladeFilters::class, 'exclaim', fn ($value, $suffix = '!') => $value . $suffix],
+        'blade-wrap' => [BladeFilters::class, 'wrap', fn ($value, $before = '[', $after = ']') => $before . $value . $after],
+        'blade-slug-override' => [BladeFilters::class, 'slug', fn ($value) => 'macro:' . $value],
+        'blade-trim-shadow' => [BladeFilters::class, 'trim', fn ($value) => 'macro:' . $value],
+        'str-shout' => [Str::class, 'shout', fn ($value) => mb_strtoupper($value) . '!'],
+    ];
+}
 
 /** A compiler with the package's extension, registered the way the service provider registers it. */
 function compiler(): BladeCompiler
@@ -58,10 +66,14 @@ function text(string $value): array
     return ['bytes' => base64_encode($value)];
 }
 
-/** A thrown error: its class and message, without this file's path and line. */
+/**
+ * A thrown error: its class and message, without this file's path and line, which differ between machines.
+ * A parse error keeps the line inside the evaluated template, as `eval'd code:N`.
+ */
 function thrown(Throwable $error): array
 {
-    $message = preg_replace('/ in \S+\.php\(\d+\) : /', ' in ', $error->getMessage()) ?? $error->getMessage();
+    $message = preg_replace('/ in \\S+\\.php\\(\\d+\\) : /', ' in ', $error->getMessage()) ?? $error->getMessage();
+    $message = preg_replace('/ passed in .+? on line \d+ and /', ' passed and ', $message) ?? $message;
 
     return ['error' => ['class' => $error::class, 'message' => $message]];
 }
@@ -69,21 +81,56 @@ function thrown(Throwable $error): array
 function defineMacros(array $names): void
 {
     foreach ($names as $name) {
-        [$class, $macro, $callback] = MACROS[$name];
+        [$class, $macro, $callback] = macros()[$name];
         $class::macro($macro, $callback);
     }
+}
+
+/** Removes every macro, so one case cannot see what another defined. */
+function forgetMacros(): void
+{
+    foreach ([BladeFilters::class, Str::class] as $class) {
+        Closure::bind(static function () use ($class): void {
+            static::$macros = [];
+        }, null, $class)();
+    }
+}
+
+/** Runs one case with only the macros it names. */
+function isolated(array $case, callable $run): array
+{
+    forgetMacros();
+    defineMacros($case['macros'] ?? []);
+    try {
+        return $run();
+    } finally {
+        forgetMacros();
+    }
+}
+
+/** A case's data as PHP sees it: a `{"$object": …}` value is an object, as view data would be. */
+function fixtureValue(mixed $value): mixed
+{
+    if (! is_array($value)) {
+        return $value;
+    }
+    if (array_keys($value) === ['$object']) {
+        return (object) fixtureValue(array_values($value)[0]);
+    }
+
+    return array_map(fixtureValue(...), $value);
 }
 
 /** @return array<string, mixed> */
 function callFilter(array $case): array
 {
-    defineMacros($case['macros'] ?? []);
-
-    try {
-        return text(BladeFilters::{ $case['call']}(...array_values($case['args'] ?? [])));
-    } catch (Throwable $error) {
-        return thrown($error);
-    }
+    return isolated($case, static function () use ($case): array {
+        try {
+            return text(BladeFilters::{ $case['call']}(...array_values($case['args'] ?? [])));
+        } catch (Throwable $error) {
+            return thrown($error);
+        }
+    });
 }
 
 /** @return array<string, mixed> */
@@ -97,10 +144,10 @@ function compileTemplate(array $case): array
 }
 
 /** @return array<string, mixed> */
-function echoTemplate(array $case): array
+function echoTemplate(array $case, array $defaults): array
 {
-    defineMacros($case['macros'] ?? []);
-    $out = ['id' => $case['id']];
+    $out = [];
+    $data = array_replace($defaults, $case['data'] ?? []);
 
     try {
         $php = compiler()->compileString($case['template']);
@@ -108,23 +155,26 @@ function echoTemplate(array $case): array
         return $out + ['compile' => thrown($error)];
     }
     $out['compiled'] = text($php);
-
     if (($case['render'] ?? true) === false) {
         return $out;
     }
 
-    try {
-        ob_start();
-        extract($case['data'] ?? [], EXTR_SKIP);
-        eval('?>' . $php);
-        $html = ob_get_clean();
-    } catch (Throwable $error) {
-        ob_end_clean();
+    $html = isolated($case, static function () use ($php, $data): array {
+        try {
+            ob_start();
+            extract(array_map(fixtureValue(...), $data), EXTR_SKIP);
+            eval('?>' . $php);
+            $html = ob_get_clean();
+        } catch (Throwable $error) {
+            ob_end_clean();
 
-        return $out + thrown($error);
-    }
+            return thrown($error);
+        }
 
-    return $out + text($html);
+        return text($html);
+    });
+
+    return $out + $html;
 }
 
 $casesDir = dirname(__DIR__) . '/cases';
@@ -138,18 +188,20 @@ foreach ($installed['packages'] ?? $installed as $package) {
 }
 ksort($versions);
 
-$handlers = ['filters' => callFilter(...), 'compile' => compileTemplate(...), 'echo' => echoTemplate(...)];
-foreach (glob($casesDir . '/*.json') ?: [] as $file) {
-    $group = basename($file, '.json');
-    $cases = json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
-    $rows = array_map($handlers[$group], $cases['cases']);
+foreach (['filters' => 'callFilter', 'resolve' => 'callFilter', 'compile' => 'compileTemplate', 'echo' => 'echoTemplate'] as $group => $handler) {
+    $cases = json_decode((string) file_get_contents("$casesDir/$group.json"), true, flags: JSON_THROW_ON_ERROR);
+    $defaults = $cases['defaults']['data'] ?? [];
+    $rows = array_map(
+        static fn (array $case): array => ['id' => $case['id']] + $handler($case, $defaults),
+        $cases['cases'],
+    );
     $fixture = [
         'generated_by' => [
             'generator' => 'conformance/php/generate.php',
             'php' => PHP_VERSION,
             'packages' => $versions,
             'timezone' => date_default_timezone_get(),
-            'mbstring' => 'UTF-8',
+            'mbstring_encoding' => 'UTF-8',
         ],
         'group' => $group,
         'cases' => $rows,

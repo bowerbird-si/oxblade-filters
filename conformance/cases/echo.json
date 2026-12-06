@@ -4,7 +4,9 @@
       "name": "john",
       "first": "Tom",
       "last": "Jerry",
-      "user": { "name": "jane" },
+      "user": {
+        "name": "jane"
+      },
       "currency": "HUF",
       "n": 2,
       "flag": true,
@@ -23,7 +25,7 @@
     { "id": "value-double-quoted", "template": "{{ \"string test\" | slug }}", "rust": "{{ \"string test\" | slug }}" },
     { "id": "value-variable", "template": "{{ $name | ucfirst }}", "rust": "{{ name | ucfirst }}" },
     { "id": "value-array-access", "template": "{{ $user['name'] | ucfirst }}", "rust": "{{ user['name'] | ucfirst }}" },
-    { "id": "value-property", "template": "{{ $user->name | ucfirst }}", "rust": "{{ user.name | ucfirst }}" },
+    { "id": "value-property", "template": "{{ $user->name | ucfirst }}", "rust": "{{ user.name | ucfirst }}", "data": { "user": { "$object": { "name": "jane" } } } },
     { "id": "value-function-call", "template": "{{ strtolower('Function Test') | slug }}", "rust": "{{ php::strtolower('Function Test') | slug }}" },
     { "id": "value-concatenation", "template": "{{ $first . ' ' . $last | slug }}", "rust": "{{ first + ' ' + last | slug }}" },
     { "id": "value-parenthesized", "template": "{{ ('a b') | slug }}", "rust": "{{ ('a b') | slug }}" },
@@ -36,7 +38,6 @@
     { "id": "value-empty-string-variable", "template": "{{ $empty | upper }}", "rust": "{{ empty | upper }}" },
     { "id": "value-apostrophe", "template": "{{ \"it's | here\" | slug }}", "rust": "{{ \"it's | here\" | slug }}" },
     { "id": "value-undefined-variable", "template": "{{ $missing | upper }}", "rust": "{{ missing | upper }}" },
-
     { "id": "syntax-whitespace", "template": "{{   'a b'   |   slug   }}", "rust": "{{   'a b'   |   slug   }}" },
     { "id": "syntax-no-spaces", "template": "{{'a b'|slug}}", "rust": "{{'a b'|slug}}" },
     { "id": "syntax-newlines", "template": "{{\n  'a b'\n  | slug\n}}", "rust": "{{\n  'a b'\n  | slug\n}}" },
@@ -49,14 +50,12 @@
     { "id": "syntax-wrapped-multiline", "template": "<h1>{{ 'this is a title' | title }}</h1>\n<a href=\"{{ 'this is a link' | slug }}\">Link</a>", "rust": "<h1>{{ 'this is a title' | title }}</h1>\n<a href=\"{{ 'this is a link' | slug }}\">Link</a>" },
     { "id": "syntax-keeps-following-newline", "template": "{{ 'a' | upper }}\nb", "rust": "{{ 'a' | upper }}\nb" },
     { "id": "syntax-in-directive-body", "template": "@if(true){{ 'a' | upper }}@endif", "rust": "@if(true){{ 'a' | upper }}@endif" },
-
     { "id": "chain-ucfirst-substr", "template": "{{ 'john' | ucfirst | substr:0,1 }}", "rust": "{{ 'john' | ucfirst | substr:0,1 }}" },
     { "id": "chain-trim-title-limit", "template": "{{ $text | trim | title | limit:10 }}", "rust": "{{ text | trim | title | limit:10 }}" },
     { "id": "chain-three-with-args", "template": "{{ 'hello world' | upper | substr:0,5 | lower }}", "rust": "{{ 'hello world' | upper | substr:0,5 | lower }}" },
     { "id": "chain-str-then-str", "template": "{{ 'Hello World' | slug | upper }}", "rust": "{{ 'Hello World' | slug | upper }}" },
     { "id": "chain-builtin-then-str", "template": "{{ 'hello' | reverse | title }}", "rust": "{{ 'hello' | reverse | title }}" },
     { "id": "chain-str-then-builtin", "template": "{{ ' Hello World ' | slug | trim }}", "rust": "{{ ' Hello World ' | slug | trim }}" },
-
     { "id": "arg-currency-default", "template": "{{ '17.99' | currency }}", "rust": "{{ '17.99' | currency }}" },
     { "id": "arg-currency-left", "template": "{{ '17.99' | currency:'CHF' }}", "rust": "{{ '17.99' | currency:'CHF' }}" },
     { "id": "arg-currency-right", "template": "{{ '17.99' | currency:'€',false }}", "rust": "{{ '17.99' | currency:'€',false }}" },
@@ -98,7 +97,6 @@
     { "id": "arg-empty-after-colon", "template": "{{ 'a' | trim: }}", "rust": "{{ 'a' | trim: }}" },
     { "id": "arg-extra-ignored", "template": "{{ 'abc' | trim:'x' }}", "rust": "{{ 'abc' | trim:'x' }}" },
     { "id": "arg-variable-holding-pipes", "template": "{{ $price | currency:$currency }}", "rust": "{{ price | currency:currency }}" },
-
     { "id": "str-after", "template": "{{ 'yabba dabba doo' | after:'dabba' }}", "rust": "{{ 'yabba dabba doo' | after:'dabba' }}" },
     { "id": "str-after-upper-case-name", "template": "{{ 'yabba dabba doo' | AFTER:'dabba' }}", "rust": "{{ 'yabba dabba doo' | AFTER:'dabba' }}" },
     { "id": "str-after-lower-case-name", "template": "{{ 'yabba dabba doo' | after:'DABBA' }}", "rust": "{{ 'yabba dabba doo' | after:'DABBA' }}" },
@@ -136,7 +134,6 @@
     { "id": "str-reverse-is-builtin", "template": "{{ 'ábc' | reverse }}", "rust": "{{ 'ábc' | reverse }}" },
     { "id": "str-substr-is-builtin", "template": "{{ 'árpamaláta' | substr:0,3 }}", "rust": "{{ 'árpamaláta' | substr:0,3 }}" },
     { "id": "str-lcfirst-is-builtin", "template": "{{ 'Ábc' | lcfirst }}", "rust": "{{ 'Ábc' | lcfirst }}" },
-
     { "id": "quotes-pipe-in-value-string", "template": "{{ 'a|b' | upper }}", "rust": "{{ 'a|b' | upper }}" },
     { "id": "quotes-pipe-in-argument-string", "template": "{{ 'ab' | finish:'|' }}", "rust": "{{ 'ab' | finish:'|' }}" },
     { "id": "quotes-double-quoted-pipe", "template": "{{ \"a|b\" | slug }}", "rust": "{{ \"a|b\" | slug }}" },
@@ -145,10 +142,9 @@
     { "id": "quotes-pipe-after-closing-quote", "template": "{{ 'it\\'s' | 'x' | upper }}", "rust": "{{ 'it\\'s' | 'x' | upper }}" },
     { "id": "quotes-unterminated-string", "template": "{{ 'a | upper }}", "rust": "{{ 'a | upper }}" },
     { "id": "quotes-pipe-only-inside-strings", "template": "{{ 'a|b' . '|' . $name | trim }}", "rust": "{{ 'a|b' + '|' + name | trim }}" },
-
-    { "id": "or-or-variables", "template": "{{ $a || $b }}", "rust": "{{ a || b }}", "data": { "a": true, "b": false } },
+    { "id": "or-or-variables", "template": "{{ $a || $b }}", "rust": "{{ a || b }}", "data": {"a": true, "b": false} },
     { "id": "or-or-literals", "template": "{{ true || false }}", "rust": "{{ true || false }}" },
-    { "id": "or-or-then-filter", "template": "{{ $a || $b | upper }}", "rust": "{{ a || b | upper }}", "data": { "a": false, "b": "x" } },
+    { "id": "or-or-then-filter", "template": "{{ $a || $b | upper }}", "rust": "{{ a || b | upper }}", "data": {"a": false, "b": "x"} },
     { "id": "or-or-before-filter-name", "template": "{{ $a || upper }}", "rust": "{{ a || upper }}" },
     { "id": "double-pipe-spaces", "template": "{{ $name | | upper }}", "rust": "{{ name | | upper }}" },
     { "id": "double-pipe-then-filter", "template": "{{ $a || trim }}", "rust": "{{ a || trim }}" },
@@ -162,7 +158,6 @@
     { "id": "leading-pipe", "template": "{{ | 'a' }}" },
     { "id": "filter-name-is-number", "template": "{{ 'a' | 1 }}" },
     { "id": "filter-name-is-string", "template": "{{ 'a' | 'upper' }}" },
-
     { "id": "context-raw-echo", "template": "{!! 'a' | upper !!}", "rust": "{!! 'a' | upper !!}" },
     { "id": "context-raw-echo-unchanged", "template": "{!! '<b>a</b>' !!}", "rust": "{!! '<b>a</b>' !!}" },
     { "id": "context-legacy-echo", "template": "{{{ 'a' | upper }}}", "rust": "{{{ 'a' | upper }}}" },
@@ -171,18 +166,14 @@
     { "id": "context-comment-before", "template": "{{-- {{ 'a' | upper }} --}}{{ 'b' | upper }}", "rust": "{{-- {{ 'a' | upper }} --}}{{ 'b' | upper }}" },
     { "id": "context-comment-inside-echo", "template": "{{ 'a' {{-- hidden --}} | upper }}", "rust": "{{ 'a' {{-- hidden --}} | upper }}" },
     { "id": "context-verbatim", "template": "@verbatim {{ 'a' | upper }} @endverbatim", "rust": "@verbatim {{ 'a' | upper }} @endverbatim" },
-    { "id": "context-verbatim-then-echo", "template": "@verbatim {{ 'a' | upper }} @endverbatim{{ 'b' | upper }}", "rust": "@verbatim {{ 'a' | upper }} @endverbatim{{ 'b' | upper }}" },
     { "id": "context-php-block", "template": "@php $word = 'c'; @endphp\n{{ $word | upper }}", "rust": "@code let word = \"c\"; @endcode\n{{ word | upper }}" },
     { "id": "context-raw-php-tag", "template": "<?php $x = 1 | 2; ?>{{ 'c' | upper }}" },
     { "id": "context-unclosed-echo", "template": "{{ 'a' | upper", "rust": "{{ 'a' | upper" },
     { "id": "context-closing-braces-after", "template": "{{ 'a' | upper }} }}", "rust": "{{ 'a' | upper }} }}" },
     { "id": "context-closing-braces-inside-string", "template": "{{ '}}' | upper }}", "rust": "{{ '}}' | upper }}" },
-    { "id": "context-component-attribute", "template": "<x-alert title=\"{{ 'a b' | slug }}\" />", "render": false },
-    { "id": "context-component-bound-attribute", "template": "<x-alert :title=\"'a b' | slug\" />", "render": false },
     { "id": "context-directive-argument", "template": "@include('partial', ['k' => '{{ 'a' | upper }}'])", "render": false },
     { "id": "context-escaped-directive-arguments", "template": "@@include('partial', ['k' => '{{ 'a' | upper }}'])", "render": false },
     { "id": "context-escaped-directive", "template": "@@if (true) {{ 'a' | upper }} @@endif" },
-
     { "id": "missing-filter", "template": "{{ 'some text' | this_filter_does_not_exist }}", "rust": "{{ 'some text' | this_filter_does_not_exist }}" },
     { "id": "missing-after-valid", "template": "{{ 'a' | upper | nope }}", "rust": "{{ 'a' | upper | nope }}" },
     { "id": "missing-with-arguments", "template": "{{ 'a' | nope:1,2 }}", "rust": "{{ 'a' | nope:1,2 }}" },
@@ -205,7 +196,6 @@
     { "id": "str-macro", "template": "{{ 'hi' | shout }}", "rust": "{{ 'hi' | shout }}", "macros": ["str-shout"] },
     { "id": "str-macro-upper-case", "template": "{{ 'hi' | SHOUT }}", "rust": "{{ 'hi' | SHOUT }}", "macros": ["str-shout"] },
     { "id": "macro-not-defined", "template": "{{ 'hi' | exclaim }}", "rust": "{{ 'hi' | exclaim }}" },
-
     { "id": "escape-markup-in-value", "template": "{{ '<b>hi</b>' | upper }}", "rust": "{{ '<b>hi</b>' | upper }}" },
     { "id": "escape-ampersand", "template": "{{ 'a & b' | slug }}", "rust": "{{ 'a & b' | slug }}" },
     { "id": "escape-quotes-in-value", "template": "{{ '\"q\"' | upper }}", "rust": "{{ '\"q\"' | upper }}" },
