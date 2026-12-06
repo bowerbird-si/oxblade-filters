@@ -1,38 +1,74 @@
 <?php
 
-// The PHP oracle for oxblade-filters. It runs the cases in ../cases through conedevelopment/blade-filters itself, on
-// Laravel's Blade compiler, and writes ../fixtures/<group>.json with a provenance header.
+// The PHP oracle for oxblade-filters. It runs the cases in ../cases through conedevelopment/blade-filters itself and
+// writes ../fixtures/<group>.json with a provenance header.
 //
-// Run it through `scripts/kit parity regenerate`, which uses the PHP image pinned in parity.toml. The environment is
-// fixed (UTC, UTF-8) so the same cases give the same bytes. Warnings and notices become ErrorException, as they do in
-// a Laravel application; deprecations are ignored, as they are there by default.
+// Run it through `scripts/kit parity regenerate`, which uses the PHP image pinned in parity.toml. Every case runs in a
+// Laravel application that has the package installed, the way an application that required it runs: Composer's package
+// discovery registers the service provider, which registers the compiler extension. The environment is fixed (UTC,
+// English, a frozen clock) so the same cases give the same bytes. Laravel's own error handler turns warnings and notices
+// into exceptions and lets deprecations pass.
+//
+// A case names the error it expects with `throws`; any other error, or an unexpected success, fails the run.
 
 declare(strict_types=1);
 
 require __DIR__ . '/vendor/autoload.php';
 
-use Illuminate\Container\Container;
-use Illuminate\Filesystem\Filesystem;
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Foundation\Application;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
-use Illuminate\View\Compilers\BladeCompiler;
+use Illuminate\View\ViewException;
 use Pine\BladeFilters\BladeFilters;
 use Pine\BladeFilters\BladeFiltersCompiler;
 use Pine\BladeFilters\BladeFiltersServiceProvider;
 
 date_default_timezone_set('UTC');
-mb_internal_encoding('UTF-8');
-set_error_handler(static function (int $level, string $message, string $file = '', int $line = 0): bool {
-    if (error_reporting() & $level) {
-        throw new ErrorException($message, 0, $level, $file, $line);
-    }
-    return false;
+setlocale(LC_ALL, 'C');
+ini_set('precision', '14');
+ini_set('serialize_precision', '-1');
+
+/** The compiled views and caches of the application, removed when the run ends. */
+$compiled = sys_get_temp_dir() . '/oxblade-filters-' . bin2hex(random_bytes(8));
+mkdir($compiled, 0700) || exit(2);
+mkdir($compiled . '/storage/framework/views', 0700, true) || exit(2);
+mkdir($compiled . '/bootstrap/cache', 0700, true) || exit(2);
+register_shutdown_function(static function () use ($compiled): void {
+    array_map('unlink', glob("$compiled/storage/framework/views/*") ?: []);
+    array_map('unlink', glob("$compiled/*.blade.php") ?: []);
+    array_map('rmdir', ["$compiled/storage/framework/views", "$compiled/storage/framework", "$compiled/storage"]);
+    array_map('unlink', glob("$compiled/bootstrap/cache/*") ?: []);
+    array_map('rmdir', ["$compiled/bootstrap/cache", "$compiled/bootstrap", $compiled]);
 });
 
-/**
- * Macros a case can define by name before it runs. Each is removed again after the case.
- *
- * @return array<string, array{class-string, string, callable}>
- */
+/** A fresh application with the package registered by package discovery. */
+function application(string $compiled): Application
+{
+    $app = Application::configure(basePath: __DIR__)->create();
+    $app->useBootstrapPath($compiled . '/bootstrap');
+    $app->useStoragePath($compiled . '/storage');
+    $app->make(Kernel::class)->bootstrap();
+    config([
+        'app.env' => 'production',
+        'app.debug' => false,
+        'app.locale' => 'en',
+        'app.timezone' => 'UTC',
+        'session.driver' => 'array',
+        'view.paths' => [__DIR__ . '/views'],
+        'view.compiled' => $compiled . '/storage/framework/views',
+        'logging.default' => 'null',
+    ]);
+    Carbon::setTestNow('2026-12-04 10:00:00 UTC');
+    if ($app->getProvider(BladeFiltersServiceProvider::class) === null) {
+        throw new RuntimeException('package discovery did not register ' . BladeFiltersServiceProvider::class);
+    }
+
+    return $app;
+}
+
+/** Macros a case can define by name before it runs. Each is removed again after the case. */
 function macros(): array
 {
     return [
@@ -42,48 +78,6 @@ function macros(): array
         'blade-trim-shadow' => [BladeFilters::class, 'trim', fn ($value) => 'macro:' . $value],
         'str-shout' => [Str::class, 'shout', fn ($value) => mb_strtoupper($value) . '!'],
     ];
-}
-
-/** A compiler with the package's extension, registered the way the service provider registers it. */
-function compiler(): BladeCompiler
-{
-    $container = new Container;
-    Container::setInstance($container);
-    $compiler = new BladeCompiler(new Filesystem, sys_get_temp_dir() . '/oxblade-filters-views');
-    $container->instance('blade.compiler', $compiler);
-    (new BladeFiltersServiceProvider($container))->boot();
-
-    return $compiler;
-}
-
-/** A string as JSON, or its bytes in base64 when they are not UTF-8. */
-function text(string $value): array
-{
-    if (mb_check_encoding($value, 'UTF-8')) {
-        return ['text' => $value];
-    }
-
-    return ['bytes' => base64_encode($value)];
-}
-
-/**
- * A thrown error: its class and message, without this file's path and line, which differ between machines.
- * A parse error keeps the line inside the evaluated template, as `eval'd code:N`.
- */
-function thrown(Throwable $error): array
-{
-    $message = preg_replace('/ in \\S+\\.php\\(\\d+\\) : /', ' in ', $error->getMessage()) ?? $error->getMessage();
-    $message = preg_replace('/ passed in .+? on line \d+ and /', ' passed and ', $message) ?? $message;
-
-    return ['error' => ['class' => $error::class, 'message' => $message]];
-}
-
-function defineMacros(array $names): void
-{
-    foreach ($names as $name) {
-        [$class, $macro, $callback] = macros()[$name];
-        $class::macro($macro, $callback);
-    }
 }
 
 /** Removes every macro, so one case cannot see what another defined. */
@@ -100,7 +94,10 @@ function forgetMacros(): void
 function isolated(array $case, callable $run): array
 {
     forgetMacros();
-    defineMacros($case['macros'] ?? []);
+    foreach ($case['macros'] ?? [] as $name) {
+        [$class, $macro, $callback] = macros()[$name];
+        $class::macro($macro, $callback);
+    }
     try {
         return $run();
     } finally {
@@ -121,15 +118,45 @@ function fixtureValue(mixed $value): mixed
     return array_map(fixtureValue(...), $value);
 }
 
+/** A string as JSON, or its bytes in base64 when they are not UTF-8. */
+function text(string $value): array
+{
+    if (mb_check_encoding($value, 'UTF-8')) {
+        return ['text' => $value];
+    }
+
+    return ['bytes' => base64_encode($value)];
+}
+
+/** A thrown error: its class and message, and the class it was wrapped in, without paths and lines. */
+function thrown(Throwable $error): array
+{
+    $wrapped = null;
+    while ($error instanceof ViewException && $error->getPrevious() !== null) {
+        $wrapped ??= $error::class;
+        $error = $error->getPrevious();
+    }
+    $message = preg_replace('/ in \\S+\\.php\\(\\d+\\) : /', ' in ', $error->getMessage()) ?? $error->getMessage();
+    $message = preg_replace('/ passed in .+? on line \\d+ and /', ' passed and ', $message) ?? $message;
+
+    return ['error' => array_filter([
+        'class' => $error::class,
+        'message' => $message,
+        'wrapped' => $wrapped,
+    ], static fn ($value) => $value !== null)];
+}
+
 /** @return array<string, mixed> */
 function callFilter(array $case): array
 {
     return isolated($case, static function () use ($case): array {
         try {
-            return text(BladeFilters::{ $case['call']}(...array_values($case['args'] ?? [])));
+            $value = BladeFilters::{ $case['call']}(...array_values($case['args'] ?? []));
         } catch (Throwable $error) {
             return thrown($error);
         }
+
+        return ['type' => get_debug_type($value)] + (is_string($value) ? text($value) : ['value' => $value]);
     });
 }
 
@@ -144,37 +171,45 @@ function compileTemplate(array $case): array
 }
 
 /** @return array<string, mixed> */
-function echoTemplate(array $case, array $defaults): array
+function echoTemplate(array $case, array $defaults, string $compiled): array
 {
+    $app = application($compiled);
+    $data = array_map(fixtureValue(...), array_replace($defaults, $case['data'] ?? []));
     $out = [];
-    $data = array_replace($defaults, $case['data'] ?? []);
-
     try {
-        $php = compiler()->compileString($case['template']);
+        $out['compiled'] = text($app->make('blade.compiler')->compileString($case['template']));
     } catch (Throwable $error) {
         return $out + ['compile' => thrown($error)];
     }
-    $out['compiled'] = text($php);
     if (($case['render'] ?? true) === false) {
         return $out;
     }
 
-    $html = isolated($case, static function () use ($php, $data): array {
-        try {
-            ob_start();
-            extract(array_map(fixtureValue(...), $data), EXTR_SKIP);
-            eval('?>' . $php);
-            $html = ob_get_clean();
-        } catch (Throwable $error) {
-            ob_end_clean();
+    // A view file renders the way an application's view does: through the compiler engine and the error handler.
+    $path = $compiled . '/' . preg_replace('/[^a-z0-9-]/', '-', $case['id']) . '.blade.php';
+    file_put_contents($path, $case['template']);
 
+    return $out + isolated($case, static function () use ($data, $path): array {
+        try {
+            return text(View::file($path, $data)->render());
+        } catch (Throwable $error) {
             return thrown($error);
         }
-
-        return text($html);
     });
+}
 
-    return $out + $html;
+/** Fails unless the result is the error the case names, or none when it names none. */
+function expect(array $case, array $result): void
+{
+    $expected = $case['throws'] ?? null;
+    $actual = isset($result['error'])
+        ? (new ReflectionClass($result['error']['class']))->getShortName()
+        : (isset($result['compile']['error']) ? (new ReflectionClass($result['compile']['error']['class']))->getShortName() : null);
+    if ($actual !== $expected) {
+        throw new RuntimeException(
+            "{$case['id']}: expected " . ($expected ?? 'no error') . ', got ' . ($actual ?? 'no error'),
+        );
+    }
 }
 
 $casesDir = dirname(__DIR__) . '/cases';
@@ -188,26 +223,38 @@ foreach ($installed['packages'] ?? $installed as $package) {
 }
 ksort($versions);
 
-foreach (['filters' => 'callFilter', 'resolve' => 'callFilter', 'compile' => 'compileTemplate', 'echo' => 'echoTemplate'] as $group => $handler) {
-    $cases = json_decode((string) file_get_contents("$casesDir/$group.json"), true, flags: JSON_THROW_ON_ERROR);
-    $defaults = $cases['defaults']['data'] ?? [];
-    $rows = array_map(
-        static fn (array $case): array => ['id' => $case['id']] + $handler($case, $defaults),
-        $cases['cases'],
-    );
-    $fixture = [
-        'generated_by' => [
-            'generator' => 'conformance/php/generate.php',
-            'php' => PHP_VERSION,
-            'packages' => $versions,
-            'timezone' => date_default_timezone_get(),
-            'mbstring_encoding' => 'UTF-8',
-        ],
-        'group' => $group,
-        'cases' => $rows,
-    ];
-    file_put_contents(
-        "$outDir/$group.json",
-        json_encode($fixture, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n",
-    );
+try {
+    // One application gives the direct calls Laravel's error handler.
+    application($compiled);
+
+    foreach (['filters' => 'callFilter', 'resolve' => 'callFilter', 'compile' => 'compileTemplate', 'echo' => 'echoTemplate'] as $group => $handler) {
+        $cases = json_decode((string) file_get_contents("$casesDir/$group.json"), true, flags: JSON_THROW_ON_ERROR);
+        $defaults = $cases['defaults']['data'] ?? [];
+        $rows = [];
+        foreach ($cases['cases'] as $case) {
+            $result = $handler($case, $defaults, $compiled);
+            expect($case, $result);
+            $rows[] = ['id' => $case['id']] + $result;
+        }
+        $fixture = [
+            'generated_by' => [
+                'generator' => 'conformance/php/generate.php',
+                'php' => PHP_VERSION,
+                'packages' => $versions,
+                'timezone' => date_default_timezone_get(),
+                'mbstring_encoding' => 'UTF-8',
+                'clock' => '2026-12-04 10:00:00 UTC',
+            ],
+            'group' => $group,
+            'cases' => $rows,
+        ];
+        file_put_contents(
+            "$outDir/$group.json",
+            json_encode($fixture, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n",
+        );
+    }
+} catch (Throwable $error) {
+    // Laravel's error handler reports to the application log; here the message goes to the terminal.
+    fwrite(STDERR, $error::class . ': ' . $error->getMessage() . ' in ' . $error->getFile() . ':' . $error->getLine() . "\n");
+    exit(1);
 }

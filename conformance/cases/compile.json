@@ -51,6 +51,11 @@
     { "id": "transform-whitespace-echo", "template": "{{   }}" },
     { "id": "transform-newline-after", "template": "{{ 'a' | trim }}\nb" },
     { "id": "transform-crlf", "template": "{{ 'a' | trim }}\r\nb" },
-    { "id": "transform-callback-path-untouched", "template": "{{ \\Pine\\BladeFilters\\BladeFilters::upper($a) }}" }
+    { "id": "transform-callback-path-untouched", "template": "{{ \\Pine\\BladeFilters\\BladeFilters::upper($a) }}" },
+    { "id": "transform-colon-truncation", "template": "{{ $name | substr:0:2 }}" },
+    { "id": "transform-colon-inside-arguments", "template": "{{ 'abc' | substr:0, 1:2 }}" },
+    { "id": "transform-chain-text-inside-value", "template": "{{ \"| upper \" . $x | upper }}" },
+    { "id": "transform-spaced-empty-closure", "template": "{{ | | 1 }}" },
+    { "id": "transform-closure-then-filter", "template": "{{ |x| x + 1 | upper }}" }
   ]
 }

@@ -16,6 +16,7 @@ php = "8.4"
 
 [environment.packages]
 "conedevelopment/blade-filters" = "v1.2.0"
+"laravel/framework" = "v12.75.0"
 
 [regenerate]
 setup = "install-php-extensions @composer >/dev/null"
@@ -23,19 +24,450 @@ command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
-count = 0
+# The number of cases across conformance/fixtures/{filters,resolve,compile,echo}.json.
+count = 369
 source = "self"
 
 [parity]
 level = "partial"
-verified = 2026-12-05
+verified = 2026-12-06
 
-# One row per upstream ability, all `planned` at first. Mark at least one row core = true.
-# A covered ability names specific tests or cases, for example:
-# tests = ["tests/limit.rs::multibyte_ellipsis", "conformance/cases/str.json#limit-multibyte"]
-# See the php-parity skill.
+# One row per upstream ability. Every row starts `planned`; the implementation moves each one to `covered`, with its
+# tests, or to `diverged`, with a reason. The upstream is three classes and an exception: a compiler extension, a
+# filter registry with seven built-in filters and `Str` fallback, and a service provider.
+
+# ---- The pipe syntax in regular echoes -------------------------------------------------------------------
+
 [[ability]]
-id = "example"
-upstream = "Replace with the first ability of conedevelopment/blade-filters"
+id = "echo.pipe"
+upstream = "{{ $value | filter }} in a regular echo"
 status = "planned"
 core = true
+
+[[ability]]
+id = "echo.chain"
+upstream = "chained filters: {{ $value | first | second }}"
+status = "planned"
+core = true
+
+[[ability]]
+id = "echo.arguments"
+upstream = "filter arguments after a colon: literals, variables and expressions, separated by commas"
+status = "planned"
+core = true
+
+[[ability]]
+id = "echo.value-forms"
+upstream = "the value before the first pipe: a string, a variable, an array access, a property, a function call, arithmetic, a ternary, a coalesce"
+status = "planned"
+
+[[ability]]
+id = "echo.spacing"
+upstream = "spaces, no spaces, tabs and newlines around the pipes and inside the echo"
+status = "planned"
+
+[[ability]]
+id = "echo.attribute"
+upstream = "a filtered echo inside an HTML attribute value"
+status = "planned"
+core = true
+
+[[ability]]
+id = "echo.pipes-in-strings"
+upstream = "pipes inside string literals, in the value and in the arguments"
+status = "planned"
+core = true
+
+[[ability]]
+id = "echo.multiline"
+upstream = "an echo whose content spans lines"
+status = "planned"
+
+[[ability]]
+id = "echo.arguments-parentheses"
+upstream = "parentheses in the filter arguments"
+status = "planned"
+
+[[ability]]
+id = "echo.arguments-colons"
+upstream = "unquoted colons in the filter arguments"
+status = "planned"
+
+[[ability]]
+id = "echo.arguments-labeled"
+upstream = "a labeled argument, filter:name:value"
+status = "planned"
+
+[[ability]]
+id = "echo.arguments-empty"
+upstream = "a colon with no arguments after it: filter:"
+status = "planned"
+
+[[ability]]
+id = "echo.escaped-quotes"
+upstream = "escaped quotes inside strings that also hold a pipe"
+status = "planned"
+
+[[ability]]
+id = "echo.value-contains-chain"
+upstream = "a value that repeats the text of its own filter chain"
+status = "planned"
+
+[[ability]]
+id = "echo.or-or"
+upstream = "the logical or, ||, in an echo"
+status = "planned"
+
+[[ability]]
+id = "echo.double-pipe"
+upstream = "two pipes in a row with only space between them"
+status = "planned"
+
+[[ability]]
+id = "echo.invalid-syntax"
+upstream = "a leading pipe, a trailing pipe, or a number or string where a filter name is expected"
+status = "planned"
+
+[[ability]]
+id = "echo.variable-filter-name"
+upstream = "a variable as the filter name: {{ $value | $filter }}"
+status = "planned"
+
+[[ability]]
+id = "echo.bitwise-or"
+upstream = "a parenthesized bitwise or in the value: {{ ($a | $b) | upper }}"
+status = "planned"
+
+[[ability]]
+id = "echo.closures"
+upstream = "closures in the value or in the arguments (Rust syntax, no PHP equivalent)"
+status = "planned"
+
+[[ability]]
+id = "echo.raw"
+upstream = "raw echoes, {!! … !!}, are left as they are"
+status = "planned"
+
+[[ability]]
+id = "echo.raw-literal"
+upstream = "a raw echo of a string literal"
+status = "planned"
+
+[[ability]]
+id = "echo.legacy"
+upstream = "legacy triple-brace echoes, {{{ … }}}"
+status = "planned"
+
+[[ability]]
+id = "echo.escaped"
+upstream = "escaped echoes, @{{ … }} and @@{{ … }}, are left as they are"
+status = "planned"
+core = true
+
+[[ability]]
+id = "echo.comment"
+upstream = "Blade comments: removed before an echo, ignored inside one"
+status = "planned"
+
+[[ability]]
+id = "echo.verbatim"
+upstream = "@verbatim blocks are left as they are"
+status = "planned"
+core = true
+
+[[ability]]
+id = "echo.code-block"
+upstream = "@php blocks are left as they are"
+status = "planned"
+
+[[ability]]
+id = "echo.unclosed"
+upstream = "an echo that is never closed"
+status = "planned"
+
+[[ability]]
+id = "echo.closing-braces-in-string"
+upstream = "closing braces inside a string literal in the echo"
+status = "planned"
+
+[[ability]]
+id = "echo.directive-arguments"
+upstream = "an echo inside a directive's arguments"
+status = "planned"
+
+[[ability]]
+id = "echo.directive-body"
+upstream = "filtered echoes inside a directive's body"
+status = "planned"
+
+[[ability]]
+id = "echo.component-attribute"
+upstream = "a filtered echo in a component tag's attribute"
+status = "planned"
+
+[[ability]]
+id = "echo.whitespace"
+upstream = "the newline after an echo, and the whitespace Blade removes around a rendered view"
+status = "planned"
+
+# ---- Resolving a filter name ------------------------------------------------------------------------------
+
+[[ability]]
+id = "resolve.builtin-first"
+upstream = "BladeFilters::__callStatic: the package's own methods run before a macro of the same name"
+status = "planned"
+core = true
+
+[[ability]]
+id = "resolve.macro-before-str"
+upstream = "BladeFilters::__callStatic: a macro runs before the Str method of the same name"
+status = "planned"
+core = true
+
+[[ability]]
+id = "resolve.str-case-insensitive"
+upstream = "BladeFilters::__callStatic: Str methods match without regard to letter case, as PHP method names do"
+status = "planned"
+core = true
+
+[[ability]]
+id = "resolve.macro-case-sensitive"
+upstream = "BladeFilters::__callStatic: a macro matches its name exactly"
+status = "planned"
+
+[[ability]]
+id = "resolve.missing"
+upstream = "BladeFilters::__callStatic throws MissingBladeFilterException, whose message is the name"
+status = "planned"
+core = true
+
+[[ability]]
+id = "resolve.base-call-static"
+upstream = "BladeFilters::__baseCallStatic runs a macro only, and throws BadMethodCallException otherwise"
+status = "planned"
+
+[[ability]]
+id = "resolve.call-instance"
+upstream = "BladeFilters::__call on an instance: the Macroable trait's instance dispatch"
+status = "planned"
+
+# ---- The seven built-in filters ----------------------------------------------------------------------------
+
+[[ability]]
+id = "filter.currency"
+upstream = "BladeFilters::currency($value, $currency = '$', $left = true)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "filter.date"
+upstream = "BladeFilters::date($value, $format = 'Y-m-d') with strtotime"
+status = "planned"
+core = true
+
+[[ability]]
+id = "filter.date-relative"
+upstream = "BladeFilters::date with a relative time such as tomorrow, which strtotime resolves against the current time"
+status = "planned"
+
+[[ability]]
+id = "filter.trim"
+upstream = "BladeFilters::trim($value)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "filter.substr"
+upstream = "BladeFilters::substr($value, $start, $length = null) with mb_substr"
+status = "planned"
+core = true
+
+[[ability]]
+id = "filter.ucfirst"
+upstream = "BladeFilters::ucfirst($value): the first code point in upper case"
+status = "planned"
+core = true
+
+[[ability]]
+id = "filter.lcfirst"
+upstream = "BladeFilters::lcfirst($value): the first code point in lower case"
+status = "planned"
+core = true
+
+[[ability]]
+id = "filter.reverse"
+upstream = "BladeFilters::reverse($value) with strrev"
+status = "planned"
+core = true
+
+[[ability]]
+id = "filter.reverse-multibyte"
+upstream = "BladeFilters::reverse on text that is not ASCII, where strrev reverses bytes"
+status = "planned"
+
+[[ability]]
+id = "filter.conversions"
+upstream = "PHP converts whatever a built-in receives: integers, floats, null, booleans, numeric strings, and collections where a string or a count is expected"
+status = "planned"
+core = true
+
+[[ability]]
+id = "filter.arity"
+upstream = "missing and extra arguments to a built-in: ArgumentCountError and silent acceptance, as for a PHP user function"
+status = "planned"
+
+# ---- Str methods as filters --------------------------------------------------------------------------------
+
+[[ability]]
+id = "str.after"
+upstream = "Str::after"
+status = "planned"
+
+[[ability]]
+id = "str.before"
+upstream = "Str::before"
+status = "planned"
+
+[[ability]]
+id = "str.camel"
+upstream = "Str::camel"
+status = "planned"
+
+[[ability]]
+id = "str.finish"
+upstream = "Str::finish"
+status = "planned"
+
+[[ability]]
+id = "str.kebab"
+upstream = "Str::kebab"
+status = "planned"
+
+[[ability]]
+id = "str.limit"
+upstream = "Str::limit"
+status = "planned"
+core = true
+
+[[ability]]
+id = "str.plural"
+upstream = "Str::plural, with an integer, a float, a countable or no count"
+status = "planned"
+
+[[ability]]
+id = "str.singular"
+upstream = "Str::singular"
+status = "planned"
+
+[[ability]]
+id = "str.slug"
+upstream = "Str::slug"
+status = "planned"
+core = true
+
+[[ability]]
+id = "str.snake"
+upstream = "Str::snake"
+status = "planned"
+
+[[ability]]
+id = "str.start"
+upstream = "Str::start"
+status = "planned"
+
+[[ability]]
+id = "str.studly"
+upstream = "Str::studly"
+status = "planned"
+
+[[ability]]
+id = "str.title"
+upstream = "Str::title"
+status = "planned"
+core = true
+
+[[ability]]
+id = "str.other"
+upstream = "every other Str method, including the macro plumbing, the factories and the state changers"
+status = "planned"
+
+[[ability]]
+id = "str.macro"
+upstream = "a filter that is a Str macro (Str::macro)"
+status = "planned"
+
+# ---- Custom filters and the Macroable API ------------------------------------------------------------------
+
+[[ability]]
+id = "macro.register"
+upstream = "BladeFilters::macro($name, $macro)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "macro.parameters"
+upstream = "a macro's parameters, with defaults, read from the filter's arguments"
+status = "planned"
+core = true
+
+[[ability]]
+id = "macro.replaces-duplicate"
+upstream = "BladeFilters::macro replaces a macro that has the same name"
+status = "planned"
+
+[[ability]]
+id = "macro.has"
+upstream = "BladeFilters::hasMacro($name)"
+status = "planned"
+
+[[ability]]
+id = "macro.mixin"
+upstream = "BladeFilters::mixin($mixin, $replace = true)"
+status = "planned"
+
+[[ability]]
+id = "macro.flush"
+upstream = "BladeFilters::flushMacros()"
+status = "planned"
+
+# ---- The compiler extension and the service provider -------------------------------------------------------
+
+[[ability]]
+id = "compiler.compile"
+upstream = "BladeFiltersCompiler::compile($value): the template transform on its own"
+status = "planned"
+
+[[ability]]
+id = "compiler.order"
+upstream = "the extension runs where Blade runs extensions: after raw blocks are stored, comments removed and component tags compiled, before echoes and statements"
+status = "planned"
+core = true
+
+[[ability]]
+id = "provider.registration"
+upstream = "BladeFiltersServiceProvider::boot registers the compiler extension; extra.laravel.providers discovers it"
+status = "planned"
+core = true
+
+[[ability]]
+id = "provider.missing-filter-exception"
+upstream = "Pine\\BladeFilters\\Exceptions\\MissingBladeFilterException"
+status = "planned"
+
+# ---- The result of a filtered echo -------------------------------------------------------------------------
+
+[[ability]]
+id = "result.escaping"
+upstream = "a filtered echo is escaped like any echo"
+status = "planned"
+core = true
+
+[[ability]]
+id = "result.non-string"
+upstream = "a filter that returns a boolean or an integer, and such a result passed on to the next filter"
+status = "planned"
+
+[[ability]]
+id = "result.collection"
+upstream = "a filter that returns an array: PHP's array-to-string warning, which Laravel turns into an exception"
+status = "planned"

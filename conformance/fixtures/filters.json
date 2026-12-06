@@ -1,0 +1,615 @@
+{
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.4.27",
+        "packages": {
+            "brick/math": "0.14.8",
+            "carbonphp/carbon-doctrine-types": "3.2.1",
+            "conedevelopment/blade-filters": "v1.2.0",
+            "dflydev/dot-access-data": "v3.0.3",
+            "doctrine/inflector": "2.1.1",
+            "doctrine/lexer": "3.0.3",
+            "dragonmantank/cron-expression": "v3.6.1",
+            "egulias/email-validator": "4.0.5",
+            "fruitcake/php-cors": "v1.4.0",
+            "graham-campbell/result-type": "v1.2.0",
+            "guzzlehttp/guzzle": "7.17.2",
+            "guzzlehttp/promises": "2.6.2",
+            "guzzlehttp/psr7": "2.13.7",
+            "guzzlehttp/uri-template": "v1.0.11",
+            "laravel/framework": "v12.75.0",
+            "laravel/prompts": "v0.3.28",
+            "laravel/serializable-closure": "v2.2.0",
+            "league/commonmark": "2.10.11",
+            "league/config": "v1.2.0",
+            "league/flysystem": "3.36.0",
+            "league/flysystem-local": "3.35.3",
+            "league/mime-type-detection": "1.17.0",
+            "league/uri": "7.10.1",
+            "league/uri-interfaces": "7.10.1",
+            "monolog/monolog": "3.13.0",
+            "nesbot/carbon": "3.15.2",
+            "nette/schema": "v1.4.0",
+            "nette/utils": "v4.1.6",
+            "nunomaduro/termwind": "v2.4.1",
+            "phpoption/phpoption": "1.10.0",
+            "psr/clock": "1.0.0",
+            "psr/container": "2.0.2",
+            "psr/event-dispatcher": "1.0.0",
+            "psr/http-client": "1.0.3",
+            "psr/http-factory": "1.1.0",
+            "psr/http-message": "2.0",
+            "psr/log": "3.0.2",
+            "psr/simple-cache": "3.0.0",
+            "ralouphie/getallheaders": "3.0.3",
+            "ramsey/collection": "2.1.1",
+            "ramsey/uuid": "4.10.0",
+            "symfony/clock": "v8.0.8",
+            "symfony/console": "v7.4.24",
+            "symfony/css-selector": "v8.0.9",
+            "symfony/deprecation-contracts": "v3.8.1",
+            "symfony/error-handler": "v7.4.22",
+            "symfony/event-dispatcher": "v8.0.15",
+            "symfony/event-dispatcher-contracts": "v3.8.1",
+            "symfony/finder": "v7.4.25",
+            "symfony/http-foundation": "v7.4.25",
+            "symfony/http-kernel": "v7.4.25",
+            "symfony/mailer": "v7.4.24",
+            "symfony/mime": "v7.4.24",
+            "symfony/polyfill-ctype": "v1.37.0",
+            "symfony/polyfill-intl-grapheme": "v1.44.1",
+            "symfony/polyfill-intl-idn": "v1.43.0",
+            "symfony/polyfill-intl-normalizer": "v1.43.0",
+            "symfony/polyfill-mbstring": "v1.44.1",
+            "symfony/polyfill-php80": "v1.43.0",
+            "symfony/polyfill-php83": "v1.44.1",
+            "symfony/polyfill-php84": "v1.43.0",
+            "symfony/polyfill-php85": "v1.44.0",
+            "symfony/polyfill-time": "v1.42.0",
+            "symfony/polyfill-uuid": "v1.43.0",
+            "symfony/process": "v7.4.24",
+            "symfony/routing": "v7.4.24",
+            "symfony/service-contracts": "v3.8.1",
+            "symfony/string": "v8.0.15",
+            "symfony/translation": "v8.0.14",
+            "symfony/translation-contracts": "v3.8.1",
+            "symfony/uid": "v7.4.21",
+            "symfony/var-dumper": "v7.4.24",
+            "tijsverkoyen/css-to-inline-styles": "v2.4.0",
+            "vlucas/phpdotenv": "v5.8.1",
+            "voku/portable-ascii": "2.1.1"
+        },
+        "timezone": "UTC",
+        "mbstring_encoding": "UTF-8",
+        "clock": "2026-12-04 10:00:00 UTC"
+    },
+    "group": "filters",
+    "cases": [
+        {
+            "id": "currency-default",
+            "type": "string",
+            "text": "$ 17.99"
+        },
+        {
+            "id": "currency-left",
+            "type": "string",
+            "text": "CHF 17.99"
+        },
+        {
+            "id": "currency-right",
+            "type": "string",
+            "text": "17.99 €"
+        },
+        {
+            "id": "currency-left-true",
+            "type": "string",
+            "text": "HUF 12.99"
+        },
+        {
+            "id": "currency-left-zero",
+            "type": "string",
+            "text": "12.99 HUF"
+        },
+        {
+            "id": "currency-left-one",
+            "type": "string",
+            "text": "HUF 12.99"
+        },
+        {
+            "id": "currency-left-string-zero",
+            "type": "string",
+            "text": "12.99 HUF"
+        },
+        {
+            "id": "currency-left-string-yes",
+            "type": "string",
+            "text": "HUF 12.99"
+        },
+        {
+            "id": "currency-left-null",
+            "type": "string",
+            "text": "12.99 HUF"
+        },
+        {
+            "id": "currency-left-empty-string",
+            "type": "string",
+            "text": "12.99 HUF"
+        },
+        {
+            "id": "currency-left-empty-list",
+            "type": "string",
+            "text": "12.99 HUF"
+        },
+        {
+            "id": "currency-float-value",
+            "type": "string",
+            "text": "HUF 12.99"
+        },
+        {
+            "id": "currency-float-trailing-zero",
+            "type": "string",
+            "text": "EUR 12.5"
+        },
+        {
+            "id": "currency-int-value",
+            "type": "string",
+            "text": "EUR 5"
+        },
+        {
+            "id": "currency-int-symbol",
+            "type": "string",
+            "text": "5 12.99"
+        },
+        {
+            "id": "currency-float-symbol",
+            "type": "string",
+            "text": "2.5 12.99"
+        },
+        {
+            "id": "currency-null-symbol",
+            "type": "string",
+            "text": " 12.99"
+        },
+        {
+            "id": "currency-empty-value",
+            "type": "string",
+            "text": "$ "
+        },
+        {
+            "id": "currency-empty-symbol",
+            "type": "string",
+            "text": " 12.99"
+        },
+        {
+            "id": "currency-multibyte",
+            "type": "string",
+            "text": "Ft 1 299,99"
+        },
+        {
+            "id": "currency-left-list",
+            "type": "string",
+            "text": "X 1"
+        },
+        {
+            "id": "currency-left-map",
+            "type": "string",
+            "text": "X 1"
+        },
+        {
+            "id": "currency-left-true-false",
+            "type": "string",
+            "text": "1 X"
+        },
+        {
+            "id": "currency-markup-value",
+            "type": "string",
+            "text": "$ <b>1</b>"
+        },
+        {
+            "id": "currency-no-arguments",
+            "error": {
+                "class": "ArgumentCountError",
+                "message": "Too few arguments to function Pine\\BladeFilters\\BladeFilters::currency(), 0 passed and at least 1 expected"
+            }
+        },
+        {
+            "id": "currency-null-value",
+            "type": "string",
+            "text": "$ "
+        },
+        {
+            "id": "date-default",
+            "type": "string",
+            "text": "1999-12-31"
+        },
+        {
+            "id": "date-long-format",
+            "type": "string",
+            "text": "December 31, 1999"
+        },
+        {
+            "id": "date-iso-date",
+            "type": "string",
+            "text": "1999-12-31"
+        },
+        {
+            "id": "date-iso-datetime",
+            "type": "string",
+            "text": "2024-01-02 03:04:05"
+        },
+        {
+            "id": "date-dmy",
+            "type": "string",
+            "text": "31/12/1999"
+        },
+        {
+            "id": "date-time-only",
+            "type": "string",
+            "text": "23:59:59"
+        },
+        {
+            "id": "date-day-of-week",
+            "type": "string",
+            "text": "Friday"
+        },
+        {
+            "id": "date-leap-day",
+            "type": "string",
+            "text": "2024-02-29"
+        },
+        {
+            "id": "date-textual",
+            "type": "string",
+            "text": "1999-12-31"
+        },
+        {
+            "id": "date-unparseable",
+            "type": "string",
+            "text": "1970-01-01"
+        },
+        {
+            "id": "date-empty-value",
+            "type": "string",
+            "text": "1970-01-01"
+        },
+        {
+            "id": "date-empty-format",
+            "type": "string",
+            "text": ""
+        },
+        {
+            "id": "date-escaped-format",
+            "type": "string",
+            "text": "1999-12-31T00:00:00"
+        },
+        {
+            "id": "date-int-value",
+            "type": "string",
+            "text": "2024-01-02"
+        },
+        {
+            "id": "date-no-arguments",
+            "error": {
+                "class": "ArgumentCountError",
+                "message": "Too few arguments to function Pine\\BladeFilters\\BladeFilters::date(), 0 passed and at least 1 expected"
+            }
+        },
+        {
+            "id": "trim-spaces",
+            "type": "string",
+            "text": "trim me"
+        },
+        {
+            "id": "trim-all-default-characters",
+            "type": "string",
+            "text": "x"
+        },
+        {
+            "id": "trim-keeps-nbsp",
+            "type": "string",
+            "text": " x "
+        },
+        {
+            "id": "trim-keeps-inner",
+            "type": "string",
+            "text": "a b"
+        },
+        {
+            "id": "trim-empty",
+            "type": "string",
+            "text": ""
+        },
+        {
+            "id": "trim-only-whitespace",
+            "type": "string",
+            "text": ""
+        },
+        {
+            "id": "trim-tabs-and-newlines",
+            "type": "string",
+            "text": "x"
+        },
+        {
+            "id": "trim-int",
+            "type": "string",
+            "text": "123"
+        },
+        {
+            "id": "trim-float",
+            "type": "string",
+            "text": "12.5"
+        },
+        {
+            "id": "trim-no-arguments",
+            "error": {
+                "class": "ArgumentCountError",
+                "message": "Too few arguments to function Pine\\BladeFilters\\BladeFilters::trim(), 0 passed and exactly 1 expected"
+            }
+        },
+        {
+            "id": "trim-extra-argument",
+            "type": "string",
+            "text": "x"
+        },
+        {
+            "id": "substr-start-and-length",
+            "type": "string",
+            "text": "Get t"
+        },
+        {
+            "id": "substr-start-only",
+            "type": "string",
+            "text": "name is"
+        },
+        {
+            "id": "substr-null-length",
+            "type": "string",
+            "text": "name is"
+        },
+        {
+            "id": "substr-negative-start",
+            "type": "string",
+            "text": "ef"
+        },
+        {
+            "id": "substr-negative-start-and-length",
+            "type": "string",
+            "text": "e"
+        },
+        {
+            "id": "substr-negative-length",
+            "type": "string",
+            "text": "bcd"
+        },
+        {
+            "id": "substr-past-end",
+            "type": "string",
+            "text": ""
+        },
+        {
+            "id": "substr-zero-length",
+            "type": "string",
+            "text": ""
+        },
+        {
+            "id": "substr-negative-start-past-start",
+            "type": "string",
+            "text": "abc"
+        },
+        {
+            "id": "substr-length-past-end",
+            "type": "string",
+            "text": "bc"
+        },
+        {
+            "id": "substr-multibyte-chars",
+            "type": "string",
+            "text": "éí"
+        },
+        {
+            "id": "substr-multibyte-first",
+            "type": "string",
+            "text": "á"
+        },
+        {
+            "id": "substr-emoji",
+            "type": "string",
+            "text": "😀"
+        },
+        {
+            "id": "substr-combining-mark",
+            "type": "string",
+            "text": "e"
+        },
+        {
+            "id": "substr-empty",
+            "type": "string",
+            "text": ""
+        },
+        {
+            "id": "substr-zero-start",
+            "type": "string",
+            "text": "abc"
+        },
+        {
+            "id": "substr-numeric-string-start",
+            "type": "string",
+            "text": "bc"
+        },
+        {
+            "id": "substr-numeric-string-length",
+            "type": "string",
+            "text": "a"
+        },
+        {
+            "id": "substr-no-start",
+            "error": {
+                "class": "ArgumentCountError",
+                "message": "Too few arguments to function Pine\\BladeFilters\\BladeFilters::substr(), 1 passed and at least 2 expected"
+            }
+        },
+        {
+            "id": "substr-no-arguments",
+            "error": {
+                "class": "ArgumentCountError",
+                "message": "Too few arguments to function Pine\\BladeFilters\\BladeFilters::substr(), 0 passed and at least 2 expected"
+            }
+        },
+        {
+            "id": "substr-int-value",
+            "type": "string",
+            "text": "23"
+        },
+        {
+            "id": "ucfirst-lower",
+            "type": "string",
+            "text": "Árpamaláta"
+        },
+        {
+            "id": "ucfirst-already-upper",
+            "type": "string",
+            "text": "Árpamaláta"
+        },
+        {
+            "id": "ucfirst-ascii",
+            "type": "string",
+            "text": "John"
+        },
+        {
+            "id": "ucfirst-digit",
+            "type": "string",
+            "text": "1abc"
+        },
+        {
+            "id": "ucfirst-single",
+            "type": "string",
+            "text": "Á"
+        },
+        {
+            "id": "ucfirst-empty",
+            "type": "string",
+            "text": ""
+        },
+        {
+            "id": "ucfirst-sharp-s",
+            "type": "string",
+            "text": "SStraße"
+        },
+        {
+            "id": "ucfirst-digraph",
+            "type": "string",
+            "text": "Ǆungla"
+        },
+        {
+            "id": "ucfirst-no-case",
+            "type": "string",
+            "text": "中文"
+        },
+        {
+            "id": "ucfirst-int",
+            "type": "string",
+            "text": "123"
+        },
+        {
+            "id": "ucfirst-extra-argument",
+            "type": "string",
+            "text": "Abc"
+        },
+        {
+            "id": "ucfirst-no-arguments",
+            "error": {
+                "class": "ArgumentCountError",
+                "message": "Too few arguments to function Pine\\BladeFilters\\BladeFilters::ucfirst(), 0 passed and exactly 1 expected"
+            }
+        },
+        {
+            "id": "lcfirst-upper",
+            "type": "string",
+            "text": "árpamaláta"
+        },
+        {
+            "id": "lcfirst-already-lower",
+            "type": "string",
+            "text": "árpamaláta"
+        },
+        {
+            "id": "lcfirst-ascii",
+            "type": "string",
+            "text": "jOHN"
+        },
+        {
+            "id": "lcfirst-single",
+            "type": "string",
+            "text": "á"
+        },
+        {
+            "id": "lcfirst-empty",
+            "type": "string",
+            "text": ""
+        },
+        {
+            "id": "lcfirst-capital-sharp-s",
+            "type": "string",
+            "text": "ßtraße"
+        },
+        {
+            "id": "lcfirst-digraph",
+            "type": "string",
+            "text": "ǆungla"
+        },
+        {
+            "id": "lcfirst-int",
+            "type": "string",
+            "text": "123"
+        },
+        {
+            "id": "lcfirst-no-arguments",
+            "error": {
+                "class": "ArgumentCountError",
+                "message": "Too few arguments to function Pine\\BladeFilters\\BladeFilters::lcfirst(), 0 passed and exactly 1 expected"
+            }
+        },
+        {
+            "id": "reverse-ascii",
+            "type": "string",
+            "text": "FEDCBA"
+        },
+        {
+            "id": "reverse-empty",
+            "type": "string",
+            "text": ""
+        },
+        {
+            "id": "reverse-single",
+            "type": "string",
+            "text": "a"
+        },
+        {
+            "id": "reverse-palindrome",
+            "type": "string",
+            "text": "racecar"
+        },
+        {
+            "id": "reverse-multibyte",
+            "type": "string",
+            "bytes": "Y2Khww=="
+        },
+        {
+            "id": "reverse-emoji",
+            "type": "string",
+            "bytes": "gJif8A=="
+        },
+        {
+            "id": "reverse-int",
+            "type": "string",
+            "text": "321"
+        },
+        {
+            "id": "reverse-no-arguments",
+            "error": {
+                "class": "ArgumentCountError",
+                "message": "Too few arguments to function Pine\\BladeFilters\\BladeFilters::reverse(), 0 passed and exactly 1 expected"
+            }
+        }
+    ]
+}
