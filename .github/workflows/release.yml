@@ -21,7 +21,7 @@ permissions:
   contents: read
 
 env:
-  KIT_SHA: 20bae50ff528a04c8f11b943d0d52dbf24b9e2d8 # kit-v0.2.8
+  KIT_SHA: d753fa5ea89c1a4a6c37b797eb5e91ba0b92e33f # kit-v0.3.4
   VERSION: ${{ inputs.version }}
   RELEASE_CRATE: ${{ inputs.crate }}
 
