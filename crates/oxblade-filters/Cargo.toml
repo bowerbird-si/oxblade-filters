@@ -21,8 +21,8 @@ laravel = ["blade", "dep:laravel-rust", "dep:oxblade-laravel"]
 
 [dependencies]
 laravel-rust = { version = "0.2", default-features = false, optional = true }
-oxblade = { version = "0.2", optional = true }
-oxblade-laravel = { version = "0.2", optional = true }
+oxblade = { version = "0.3", optional = true }
+oxblade-laravel = { version = "0.3", optional = true }
 
 [dev-dependencies]
 serde_json = "1"
