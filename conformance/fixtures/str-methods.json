@@ -1,0 +1,1812 @@
+{
+    "generated_by": {
+        "kind": "design",
+        "generator": "conformance/php/generate.php",
+        "php": "8.4.27",
+        "packages": {
+            "brick/math": "0.14.8",
+            "carbonphp/carbon-doctrine-types": "3.2.1",
+            "conedevelopment/blade-filters": "v1.2.0",
+            "dflydev/dot-access-data": "v3.0.3",
+            "doctrine/inflector": "2.1.1",
+            "doctrine/lexer": "3.0.3",
+            "dragonmantank/cron-expression": "v3.6.1",
+            "egulias/email-validator": "4.0.5",
+            "fruitcake/php-cors": "v1.4.0",
+            "graham-campbell/result-type": "v1.2.0",
+            "guzzlehttp/guzzle": "7.17.2",
+            "guzzlehttp/promises": "2.6.2",
+            "guzzlehttp/psr7": "2.13.7",
+            "guzzlehttp/uri-template": "v1.0.11",
+            "laravel/framework": "v12.75.0",
+            "laravel/prompts": "v0.3.28",
+            "laravel/serializable-closure": "v2.2.0",
+            "league/commonmark": "2.10.11",
+            "league/config": "v1.2.0",
+            "league/flysystem": "3.36.0",
+            "league/flysystem-local": "3.35.3",
+            "league/mime-type-detection": "1.17.0",
+            "league/uri": "7.10.1",
+            "league/uri-interfaces": "7.10.1",
+            "monolog/monolog": "3.13.0",
+            "nesbot/carbon": "3.15.2",
+            "nette/schema": "v1.4.0",
+            "nette/utils": "v4.1.6",
+            "nunomaduro/termwind": "v2.4.1",
+            "phpoption/phpoption": "1.10.0",
+            "psr/clock": "1.0.0",
+            "psr/container": "2.0.2",
+            "psr/event-dispatcher": "1.0.0",
+            "psr/http-client": "1.0.3",
+            "psr/http-factory": "1.1.0",
+            "psr/http-message": "2.0",
+            "psr/log": "3.0.2",
+            "psr/simple-cache": "3.0.0",
+            "ralouphie/getallheaders": "3.0.3",
+            "ramsey/collection": "2.1.1",
+            "ramsey/uuid": "4.10.0",
+            "symfony/clock": "v8.0.8",
+            "symfony/console": "v7.4.24",
+            "symfony/css-selector": "v8.0.9",
+            "symfony/deprecation-contracts": "v3.8.1",
+            "symfony/error-handler": "v7.4.22",
+            "symfony/event-dispatcher": "v8.0.15",
+            "symfony/event-dispatcher-contracts": "v3.8.1",
+            "symfony/finder": "v7.4.25",
+            "symfony/http-foundation": "v7.4.25",
+            "symfony/http-kernel": "v7.4.25",
+            "symfony/mailer": "v7.4.24",
+            "symfony/mime": "v7.4.24",
+            "symfony/polyfill-ctype": "v1.37.0",
+            "symfony/polyfill-intl-grapheme": "v1.44.1",
+            "symfony/polyfill-intl-idn": "v1.43.0",
+            "symfony/polyfill-intl-normalizer": "v1.43.0",
+            "symfony/polyfill-mbstring": "v1.44.1",
+            "symfony/polyfill-php80": "v1.43.0",
+            "symfony/polyfill-php83": "v1.44.1",
+            "symfony/polyfill-php84": "v1.43.0",
+            "symfony/polyfill-php85": "v1.44.0",
+            "symfony/polyfill-time": "v1.42.0",
+            "symfony/polyfill-uuid": "v1.43.0",
+            "symfony/process": "v7.4.24",
+            "symfony/routing": "v7.4.24",
+            "symfony/service-contracts": "v3.8.1",
+            "symfony/string": "v8.0.15",
+            "symfony/translation": "v8.0.14",
+            "symfony/translation-contracts": "v3.8.1",
+            "symfony/uid": "v7.4.21",
+            "symfony/var-dumper": "v7.4.24",
+            "tijsverkoyen/css-to-inline-styles": "v2.4.0",
+            "vlucas/phpdotenv": "v5.8.1",
+            "voku/portable-ascii": "2.1.1"
+        },
+        "timezone": "UTC",
+        "mbstring_encoding": "UTF-8",
+        "clock": "2026-12-04 10:00:00 UTC"
+    },
+    "methods": [
+        {
+            "name": "__callStatic",
+            "parameters": [
+                {
+                    "name": "method",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "parameters",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "after",
+            "parameters": [
+                {
+                    "name": "subject",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "search",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "afterLast",
+            "parameters": [
+                {
+                    "name": "subject",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "search",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "apa",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "ascii",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "language",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "before",
+            "parameters": [
+                {
+                    "name": "subject",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "search",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "beforeLast",
+            "parameters": [
+                {
+                    "name": "subject",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "search",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "between",
+            "parameters": [
+                {
+                    "name": "subject",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "from",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "to",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "betweenFirst",
+            "parameters": [
+                {
+                    "name": "subject",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "from",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "to",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "camel",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "charAt",
+            "parameters": [
+                {
+                    "name": "subject",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "index",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "chopEnd",
+            "parameters": [
+                {
+                    "name": "subject",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "needle",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "chopStart",
+            "parameters": [
+                {
+                    "name": "subject",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "needle",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "contains",
+            "parameters": [
+                {
+                    "name": "haystack",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "needles",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "ignoreCase",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "containsAll",
+            "parameters": [
+                {
+                    "name": "haystack",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "needles",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "ignoreCase",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "convertCase",
+            "parameters": [
+                {
+                    "name": "string",
+                    "type": "string",
+                    "optional": false
+                },
+                {
+                    "name": "mode",
+                    "type": "int",
+                    "optional": true
+                },
+                {
+                    "name": "encoding",
+                    "type": "?string",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "createRandomStringsNormally",
+            "parameters": []
+        },
+        {
+            "name": "createRandomStringsUsing",
+            "parameters": [
+                {
+                    "name": "factory",
+                    "type": "?callable",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "createRandomStringsUsingSequence",
+            "parameters": [
+                {
+                    "name": "sequence",
+                    "type": "array",
+                    "optional": false
+                },
+                {
+                    "name": "whenMissing",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "createUlidsNormally",
+            "parameters": []
+        },
+        {
+            "name": "createUlidsUsing",
+            "parameters": [
+                {
+                    "name": "factory",
+                    "type": "?callable",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "createUlidsUsingSequence",
+            "parameters": [
+                {
+                    "name": "sequence",
+                    "type": "array",
+                    "optional": false
+                },
+                {
+                    "name": "whenMissing",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "createUuidsNormally",
+            "parameters": []
+        },
+        {
+            "name": "createUuidsUsing",
+            "parameters": [
+                {
+                    "name": "factory",
+                    "type": "?callable",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "createUuidsUsingSequence",
+            "parameters": [
+                {
+                    "name": "sequence",
+                    "type": "array",
+                    "optional": false
+                },
+                {
+                    "name": "whenMissing",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "deduplicate",
+            "parameters": [
+                {
+                    "name": "string",
+                    "type": "string",
+                    "optional": false
+                },
+                {
+                    "name": "characters",
+                    "type": "array|string",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "doesntContain",
+            "parameters": [
+                {
+                    "name": "haystack",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "needles",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "ignoreCase",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "doesntEndWith",
+            "parameters": [
+                {
+                    "name": "haystack",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "needles",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "doesntStartWith",
+            "parameters": [
+                {
+                    "name": "haystack",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "needles",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "endsWith",
+            "parameters": [
+                {
+                    "name": "haystack",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "needles",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "excerpt",
+            "parameters": [
+                {
+                    "name": "text",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "phrase",
+                    "type": "",
+                    "optional": true
+                },
+                {
+                    "name": "options",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "finish",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "cap",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "flushCache",
+            "parameters": []
+        },
+        {
+            "name": "flushMacros",
+            "parameters": []
+        },
+        {
+            "name": "freezeUlids",
+            "parameters": [
+                {
+                    "name": "callback",
+                    "type": "?Closure",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "freezeUuids",
+            "parameters": [
+                {
+                    "name": "callback",
+                    "type": "?Closure",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "fromBase64",
+            "parameters": [
+                {
+                    "name": "string",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "strict",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "hasMacro",
+            "parameters": [
+                {
+                    "name": "name",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "headline",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "initials",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "capitalize",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "inlineMarkdown",
+            "parameters": [
+                {
+                    "name": "string",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "options",
+                    "type": "array",
+                    "optional": true
+                },
+                {
+                    "name": "extensions",
+                    "type": "array",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "is",
+            "parameters": [
+                {
+                    "name": "pattern",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "ignoreCase",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "isAscii",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "isJson",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "isMatch",
+            "parameters": [
+                {
+                    "name": "pattern",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "isUlid",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "isUrl",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "protocols",
+                    "type": "array",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "isUuid",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "version",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "kebab",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "lcfirst",
+            "parameters": [
+                {
+                    "name": "string",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "length",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "encoding",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "limit",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "limit",
+                    "type": "",
+                    "optional": true
+                },
+                {
+                    "name": "end",
+                    "type": "",
+                    "optional": true
+                },
+                {
+                    "name": "preserveWords",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "lower",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "ltrim",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "charlist",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "macro",
+            "parameters": [
+                {
+                    "name": "name",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "macro",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "markdown",
+            "parameters": [
+                {
+                    "name": "string",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "options",
+                    "type": "array",
+                    "optional": true
+                },
+                {
+                    "name": "extensions",
+                    "type": "array",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "mask",
+            "parameters": [
+                {
+                    "name": "string",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "character",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "index",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "length",
+                    "type": "",
+                    "optional": true
+                },
+                {
+                    "name": "encoding",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "match",
+            "parameters": [
+                {
+                    "name": "pattern",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "subject",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "matchAll",
+            "parameters": [
+                {
+                    "name": "pattern",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "subject",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "mixin",
+            "parameters": [
+                {
+                    "name": "mixin",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "replace",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "numbers",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "of",
+            "parameters": [
+                {
+                    "name": "string",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "orderedUuid",
+            "parameters": []
+        },
+        {
+            "name": "padBoth",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "length",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "pad",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "padLeft",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "length",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "pad",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "padRight",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "length",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "pad",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "parseCallback",
+            "parameters": [
+                {
+                    "name": "callback",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "default",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "pascal",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "password",
+            "parameters": [
+                {
+                    "name": "length",
+                    "type": "",
+                    "optional": true
+                },
+                {
+                    "name": "letters",
+                    "type": "",
+                    "optional": true
+                },
+                {
+                    "name": "numbers",
+                    "type": "",
+                    "optional": true
+                },
+                {
+                    "name": "symbols",
+                    "type": "",
+                    "optional": true
+                },
+                {
+                    "name": "spaces",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "plural",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "count",
+                    "type": "",
+                    "optional": true
+                },
+                {
+                    "name": "prependCount",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "pluralPascal",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "count",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "pluralStudly",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "count",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "position",
+            "parameters": [
+                {
+                    "name": "haystack",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "needle",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "offset",
+                    "type": "",
+                    "optional": true
+                },
+                {
+                    "name": "encoding",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "random",
+            "parameters": [
+                {
+                    "name": "length",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "remove",
+            "parameters": [
+                {
+                    "name": "search",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "subject",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "caseSensitive",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "repeat",
+            "parameters": [
+                {
+                    "name": "string",
+                    "type": "string",
+                    "optional": false
+                },
+                {
+                    "name": "times",
+                    "type": "int",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "replace",
+            "parameters": [
+                {
+                    "name": "search",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "replace",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "subject",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "caseSensitive",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "replaceArray",
+            "parameters": [
+                {
+                    "name": "search",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "replace",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "subject",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "replaceEnd",
+            "parameters": [
+                {
+                    "name": "search",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "replace",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "subject",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "replaceFirst",
+            "parameters": [
+                {
+                    "name": "search",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "replace",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "subject",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "replaceLast",
+            "parameters": [
+                {
+                    "name": "search",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "replace",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "subject",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "replaceMatches",
+            "parameters": [
+                {
+                    "name": "pattern",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "replace",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "subject",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "limit",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "replaceStart",
+            "parameters": [
+                {
+                    "name": "search",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "replace",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "subject",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "reverse",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "string",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "rtrim",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "charlist",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "singular",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "slug",
+            "parameters": [
+                {
+                    "name": "title",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "separator",
+                    "type": "",
+                    "optional": true
+                },
+                {
+                    "name": "language",
+                    "type": "",
+                    "optional": true
+                },
+                {
+                    "name": "dictionary",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "snake",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "delimiter",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "squish",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "start",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "prefix",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "startsWith",
+            "parameters": [
+                {
+                    "name": "haystack",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "needles",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "studly",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "substr",
+            "parameters": [
+                {
+                    "name": "string",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "start",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "length",
+                    "type": "",
+                    "optional": true
+                },
+                {
+                    "name": "encoding",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "substrCount",
+            "parameters": [
+                {
+                    "name": "haystack",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "needle",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "offset",
+                    "type": "",
+                    "optional": true
+                },
+                {
+                    "name": "length",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "substrReplace",
+            "parameters": [
+                {
+                    "name": "string",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "replace",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "offset",
+                    "type": "",
+                    "optional": true
+                },
+                {
+                    "name": "length",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "swap",
+            "parameters": [
+                {
+                    "name": "map",
+                    "type": "array",
+                    "optional": false
+                },
+                {
+                    "name": "subject",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "take",
+            "parameters": [
+                {
+                    "name": "string",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "limit",
+                    "type": "int",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "title",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "toBase64",
+            "parameters": [
+                {
+                    "name": "string",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "toStringOr",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "fallback",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "transliterate",
+            "parameters": [
+                {
+                    "name": "string",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "unknown",
+                    "type": "",
+                    "optional": true
+                },
+                {
+                    "name": "strict",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "trim",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "charlist",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "ucfirst",
+            "parameters": [
+                {
+                    "name": "string",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "ucsplit",
+            "parameters": [
+                {
+                    "name": "string",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "ucwords",
+            "parameters": [
+                {
+                    "name": "string",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "separators",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "ulid",
+            "parameters": [
+                {
+                    "name": "time",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "unwrap",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "before",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "after",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "upper",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                }
+            ]
+        },
+        {
+            "name": "uuid",
+            "parameters": []
+        },
+        {
+            "name": "uuid7",
+            "parameters": [
+                {
+                    "name": "time",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "wordCount",
+            "parameters": [
+                {
+                    "name": "string",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "characters",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "wordWrap",
+            "parameters": [
+                {
+                    "name": "string",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "characters",
+                    "type": "",
+                    "optional": true
+                },
+                {
+                    "name": "break",
+                    "type": "",
+                    "optional": true
+                },
+                {
+                    "name": "cutLongWords",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "words",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "words",
+                    "type": "",
+                    "optional": true
+                },
+                {
+                    "name": "end",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        },
+        {
+            "name": "wrap",
+            "parameters": [
+                {
+                    "name": "value",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "before",
+                    "type": "",
+                    "optional": false
+                },
+                {
+                    "name": "after",
+                    "type": "",
+                    "optional": true
+                }
+            ]
+        }
+    ]
+}

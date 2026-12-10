@@ -40,6 +40,9 @@
     { "id": "date-empty-format", "call": "date", "args": ["1999/12/31", ""] },
     { "id": "date-escaped-format", "call": "date", "args": ["1999/12/31", "Y-m-d\\TH:i:s"] },
     { "id": "date-int-value", "call": "date", "args": [20240102] },
+    { "id": "date-offset-time", "call": "date", "args": ["1999-12-31T23:59:59+02:00", "H:i:s"] },
+    { "id": "date-short-offset", "call": "date", "args": ["1999/12/31 23:59:59-05", "Y-m-d H:i:s"] },
+    { "id": "date-zulu-time", "call": "date", "args": ["1999-12-31T23:59Z", "H:i"] },
     { "id": "date-no-arguments", "throws": "ArgumentCountError", "call": "date", "args": [] },
     { "id": "trim-spaces", "call": "trim", "args": ["   trim me    "] },
     { "id": "trim-all-default-characters", "call": "trim", "args": [" \t\n\r\u0000\u000bx \t\n\r\u0000\u000b"] },
@@ -101,6 +104,18 @@
     { "id": "reverse-multibyte", "call": "reverse", "args": ["ábc"] },
     { "id": "reverse-emoji", "call": "reverse", "args": ["😀"] },
     { "id": "reverse-int", "call": "reverse", "args": [123] },
-    { "id": "reverse-no-arguments", "throws": "ArgumentCountError", "call": "reverse", "args": [] }
+    { "id": "reverse-no-arguments", "throws": "ArgumentCountError", "call": "reverse", "args": [] },
+    { "id": "substr-leading-numeric-string-start", "call": "substr", "args": ["abcdef", "1x", 2], "throws": "TypeError" },
+    { "id": "substr-numeric-string-exponent", "call": "substr", "args": ["abcdef", "1e1", 2] },
+    { "id": "substr-float-start", "call": "substr", "args": ["abcdef", 1.9, 2] },
+    { "id": "substr-bool-start", "call": "substr", "args": ["abcdef", true, 2] },
+    { "id": "substr-huge-start", "call": "substr", "args": ["abcdef", 1e+30, 2], "throws": "TypeError" },
+    { "id": "substr-list-value", "call": "substr", "args": [[1, 2], 0, 1], "throws": "TypeError" },
+    { "id": "substr-list-start", "call": "substr", "args": ["abcdef", [1], 2], "throws": "TypeError" },
+    { "id": "currency-list-value", "call": "currency", "args": [[1], "X"], "throws": "ErrorException" },
+    { "id": "trim-list-value", "call": "trim", "args": [[1]], "throws": "TypeError" },
+    { "id": "ucfirst-float", "call": "ucfirst", "args": [12.5] },
+    { "id": "currency-float-left", "call": "currency", "args": ["1", "X", 0.0] },
+    { "id": "reverse-markup", "call": "reverse", "args": ["<b>a</b>"] }
   ]
 }

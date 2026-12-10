@@ -157,6 +157,35 @@
             "id": "resolve-builtin-wins-over-macro",
             "type": "string",
             "text": "a"
+        },
+        {
+            "id": "resolve-base-call-static-macro",
+            "type": "string",
+            "text": "hi!"
+        },
+        {
+            "id": "resolve-base-call-static-missing",
+            "error": {
+                "class": "BadMethodCallException",
+                "message": "Method Pine\\BladeFilters\\BladeFilters::nope does not exist."
+            }
+        },
+        {
+            "id": "resolve-call-instance",
+            "type": "string",
+            "text": "hi!"
+        },
+        {
+            "id": "resolve-call-instance-missing",
+            "error": {
+                "class": "Pine\\BladeFilters\\Exceptions\\MissingBladeFilterException",
+                "message": "nope"
+            }
+        },
+        {
+            "id": "resolve-call-instance-builtin",
+            "type": "string",
+            "text": "X 1"
         }
     ]
 }

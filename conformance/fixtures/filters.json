@@ -288,6 +288,21 @@
             "text": "2024-01-02"
         },
         {
+            "id": "date-offset-time",
+            "type": "string",
+            "text": "21:59:59"
+        },
+        {
+            "id": "date-short-offset",
+            "type": "string",
+            "text": "2000-01-01 04:59:59"
+        },
+        {
+            "id": "date-zulu-time",
+            "type": "string",
+            "text": "23:59"
+        },
+        {
             "id": "date-no-arguments",
             "error": {
                 "class": "ArgumentCountError",
@@ -610,6 +625,78 @@
                 "class": "ArgumentCountError",
                 "message": "Too few arguments to function Pine\\BladeFilters\\BladeFilters::reverse(), 0 passed and exactly 1 expected"
             }
+        },
+        {
+            "id": "substr-leading-numeric-string-start",
+            "error": {
+                "class": "TypeError",
+                "message": "mb_substr(): Argument #2 ($start) must be of type int, string given"
+            }
+        },
+        {
+            "id": "substr-numeric-string-exponent",
+            "type": "string",
+            "text": ""
+        },
+        {
+            "id": "substr-float-start",
+            "type": "string",
+            "text": "bc"
+        },
+        {
+            "id": "substr-bool-start",
+            "type": "string",
+            "text": "bc"
+        },
+        {
+            "id": "substr-huge-start",
+            "error": {
+                "class": "TypeError",
+                "message": "mb_substr(): Argument #2 ($start) must be of type int, float given"
+            }
+        },
+        {
+            "id": "substr-list-value",
+            "error": {
+                "class": "TypeError",
+                "message": "mb_substr(): Argument #1 ($string) must be of type string, array given"
+            }
+        },
+        {
+            "id": "substr-list-start",
+            "error": {
+                "class": "TypeError",
+                "message": "mb_substr(): Argument #2 ($start) must be of type int, array given"
+            }
+        },
+        {
+            "id": "currency-list-value",
+            "error": {
+                "class": "ErrorException",
+                "message": "Array to string conversion"
+            }
+        },
+        {
+            "id": "trim-list-value",
+            "error": {
+                "class": "TypeError",
+                "message": "trim(): Argument #1 ($string) must be of type string, array given"
+            }
+        },
+        {
+            "id": "ucfirst-float",
+            "type": "string",
+            "text": "12.5"
+        },
+        {
+            "id": "currency-float-left",
+            "type": "string",
+            "text": "1 X"
+        },
+        {
+            "id": "reverse-markup",
+            "type": "string",
+            "text": ">b/<a>b<"
         }
     ]
 }

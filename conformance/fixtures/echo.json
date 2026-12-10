@@ -87,121 +87,70 @@
     "cases": [
         {
             "id": "value-string-literal",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::slug('string test')); ?>"
-            },
             "text": "string-test"
         },
         {
             "id": "value-double-quoted",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::slug(\"string test\")); ?>"
-            },
             "text": "string-test"
         },
         {
             "id": "value-variable",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::ucfirst($name)); ?>"
-            },
             "text": "John"
         },
         {
             "id": "value-array-access",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::ucfirst($user['name'])); ?>"
-            },
             "text": "Jane"
         },
         {
             "id": "value-property",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::ucfirst($user->name)); ?>"
-            },
             "text": "Jane"
         },
         {
             "id": "value-function-call",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::slug(strtolower('Function Test'))); ?>"
-            },
             "text": "function-test"
         },
         {
             "id": "value-concatenation",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::slug($first . ' ' . $last)); ?>"
-            },
             "text": "tom-jerry"
         },
         {
             "id": "value-parenthesized",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::slug(('a b'))); ?>"
-            },
             "text": "a-b"
         },
         {
             "id": "value-integer",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper(123)); ?>"
-            },
             "text": "123"
         },
         {
             "id": "value-float-literal",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper(17.99)); ?>"
-            },
             "text": "17.99"
         },
         {
             "id": "value-float-data",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper($amount)); ?>"
-            },
             "text": "17.99"
         },
         {
             "id": "value-arithmetic",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper(1 + 2)); ?>"
-            },
             "text": "3"
         },
         {
             "id": "value-ternary",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper($flag ? 'yes' : 'no')); ?>"
-            },
             "text": "YES"
         },
         {
             "id": "value-null-coalesce",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper($empty ?? 'x')); ?>"
-            },
             "text": ""
         },
         {
             "id": "value-empty-string-variable",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper($empty)); ?>"
-            },
             "text": ""
         },
         {
             "id": "value-apostrophe",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::slug(\"it's | here\")); ?>"
-            },
             "text": "its-here"
         },
         {
             "id": "value-undefined-variable",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper($missing)); ?>"
-            },
             "error": {
                 "class": "ErrorException",
                 "message": "Undefined variable $missing",
@@ -210,23 +159,14 @@
         },
         {
             "id": "syntax-whitespace",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::slug('a b')); ?>"
-            },
             "text": "a-b"
         },
         {
             "id": "syntax-no-spaces",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::slug('a b')); ?>"
-            },
             "text": "a-b"
         },
         {
             "id": "syntax-newlines",
-            "compiled": {
-                "text": "<?php echo e('a b'\n  | slug); ?>"
-            },
             "error": {
                 "class": "Error",
                 "message": "Undefined constant \"slug\"",
@@ -235,296 +175,170 @@
         },
         {
             "id": "syntax-tab",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::slug('a b')); ?>"
-            },
             "text": "a-b"
         },
         {
             "id": "syntax-adjacent-echos",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper('a')); ?><?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper('b')); ?>"
-            },
             "text": "AB"
         },
         {
             "id": "syntax-text-around",
-            "compiled": {
-                "text": "a | b <?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper('c')); ?> d | e"
-            },
             "text": "a | b C d | e"
         },
         {
             "id": "syntax-no-filter",
-            "compiled": {
-                "text": "<?php echo e('a|b'); ?>"
-            },
             "text": "a|b"
         },
         {
             "id": "syntax-in-attribute",
-            "compiled": {
-                "text": "<a href=\"<?php echo e(\\Pine\\BladeFilters\\BladeFilters::slug('this is a link')); ?>\">Link</a>"
-            },
             "text": "<a href=\"this-is-a-link\">Link</a>"
         },
         {
             "id": "syntax-in-heading",
-            "compiled": {
-                "text": "<h1><?php echo e(\\Pine\\BladeFilters\\BladeFilters::title('this is a title')); ?></h1>"
-            },
             "text": "<h1>This Is A Title</h1>"
         },
         {
             "id": "syntax-wrapped-multiline",
-            "compiled": {
-                "text": "<h1><?php echo e(\\Pine\\BladeFilters\\BladeFilters::title('this is a title')); ?></h1>\n<a href=\"<?php echo e(\\Pine\\BladeFilters\\BladeFilters::slug('this is a link')); ?>\">Link</a>"
-            },
             "text": "<h1>This Is A Title</h1>\n<a href=\"this-is-a-link\">Link</a>"
         },
         {
             "id": "syntax-keeps-following-newline",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper('a')); ?>\n\nb"
-            },
             "text": "A\nb"
         },
         {
             "id": "syntax-in-directive-body",
-            "compiled": {
-                "text": "<?php if(true): ?><?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper('a')); ?><?php endif; ?>"
-            },
             "text": "A"
         },
         {
             "id": "chain-ucfirst-substr",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::substr(\\Pine\\BladeFilters\\BladeFilters::ucfirst('john'),0,1)); ?>"
-            },
             "text": "J"
         },
         {
             "id": "chain-trim-title-limit",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::limit(\\Pine\\BladeFilters\\BladeFilters::title(\\Pine\\BladeFilters\\BladeFilters::trim($text)),10)); ?>"
-            },
             "text": "Long And B..."
         },
         {
             "id": "chain-three-with-args",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::lower(\\Pine\\BladeFilters\\BladeFilters::substr(\\Pine\\BladeFilters\\BladeFilters::upper('hello world'),0,5))); ?>"
-            },
             "text": "hello"
         },
         {
             "id": "chain-str-then-str",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper(\\Pine\\BladeFilters\\BladeFilters::slug('Hello World'))); ?>"
-            },
             "text": "HELLO-WORLD"
         },
         {
             "id": "chain-builtin-then-str",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::title(\\Pine\\BladeFilters\\BladeFilters::reverse('hello'))); ?>"
-            },
             "text": "Olleh"
         },
         {
             "id": "chain-str-then-builtin",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::trim(\\Pine\\BladeFilters\\BladeFilters::slug(' Hello World '))); ?>"
-            },
             "text": "hello-world"
         },
         {
             "id": "arg-currency-default",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::currency('17.99')); ?>"
-            },
             "text": "$ 17.99"
         },
         {
             "id": "arg-currency-left",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::currency('17.99','CHF')); ?>"
-            },
             "text": "CHF 17.99"
         },
         {
             "id": "arg-currency-right",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::currency('17.99','€',false)); ?>"
-            },
             "text": "17.99 €"
         },
         {
             "id": "arg-currency-variable",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::currency('12.75',$currency)); ?>"
-            },
             "text": "HUF 12.75"
         },
         {
             "id": "arg-currency-two-variables",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::currency(12.75,$currency, $flag)); ?>"
-            },
             "text": "HUF 12.75"
         },
         {
             "id": "arg-currency-false-variable",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::currency('12.75',$currency, false)); ?>"
-            },
             "text": "12.75 HUF"
         },
         {
             "id": "arg-currency-float-value",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::currency($amount,'EUR')); ?>"
-            },
             "text": "EUR 17.99"
         },
         {
             "id": "arg-currency-int-value",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::currency(5,'EUR')); ?>"
-            },
             "text": "EUR 5"
         },
         {
             "id": "arg-currency-truthy-string",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::currency('1','X', 'yes')); ?>"
-            },
             "text": "X 1"
         },
         {
             "id": "arg-currency-falsy-string",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::currency('1','X', '0')); ?>"
-            },
             "text": "1 X"
         },
         {
             "id": "arg-currency-null",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::currency('1','X', null)); ?>"
-            },
             "text": "1 X"
         },
         {
             "id": "arg-currency-empty-symbol",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::currency('1','')); ?>"
-            },
             "text": "1"
         },
         {
             "id": "arg-currency-markup-symbol",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::currency('1','<b>')); ?>"
-            },
             "text": "&lt;b&gt; 1"
         },
         {
             "id": "arg-date-default",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::date('1999/12/31')); ?>"
-            },
             "text": "1999-12-31"
         },
         {
             "id": "arg-date-format",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::date('1999/12/31','F j, Y')); ?>"
-            },
             "text": "December 31, 1999"
         },
         {
             "id": "arg-date-colons-in-string",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::date('1999-12-31 23:59:59','Y-m-d\\TH:i:s')); ?>"
-            },
             "text": "1999-12-31T23:59:59"
         },
         {
             "id": "arg-date-iso-date",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::date('1999-12-31','d/m/Y')); ?>"
-            },
             "text": "31/12/1999"
         },
         {
             "id": "arg-date-unparseable",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::date('not a date')); ?>"
-            },
             "text": "1970-01-01"
         },
         {
             "id": "arg-substr-start-and-length",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::substr('My name is',0,2)); ?>"
-            },
             "text": "My"
         },
         {
             "id": "arg-substr-start-only",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::substr('My name is',3)); ?>"
-            },
             "text": "name is"
         },
         {
             "id": "arg-substr-negative-start",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::substr('My name is',-3)); ?>"
-            },
             "text": "is"
         },
         {
             "id": "arg-substr-negative-length",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::substr('abcdef',1,-2)); ?>"
-            },
             "text": "bcd"
         },
         {
             "id": "arg-substr-zero-length",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::substr('abc',0,0)); ?>"
-            },
             "text": ""
         },
         {
             "id": "arg-substr-past-end",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::substr('abc',10)); ?>"
-            },
             "text": ""
         },
         {
             "id": "arg-substr-variables",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::substr('abcdef',$n, $n)); ?>"
-            },
             "text": "cd"
         },
         {
             "id": "arg-substr-expression",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::substr('abcdef',1+1, 2*1)); ?>"
-            },
             "text": "cd"
         },
         {
             "id": "arg-substr-parenthesized-expression",
-            "compiled": {
-                "text": "<?php echo e('abcdef' | substr:(1 + 1), (1 * 2)); ?>"
-            },
             "error": {
                 "class": "ParseError",
                 "message": "syntax error, unexpected token \":\", expecting \")\"",
@@ -533,9 +347,6 @@
         },
         {
             "id": "arg-substr-missing-start",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::substr('abc')); ?>"
-            },
             "error": {
                 "class": "ArgumentCountError",
                 "message": "Too few arguments to function Pine\\BladeFilters\\BladeFilters::substr(), 1 passed and at least 2 expected",
@@ -544,128 +355,74 @@
         },
         {
             "id": "arg-limit-default",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::limit('The quick brown fox',10)); ?>"
-            },
             "text": "The quick..."
         },
         {
             "id": "arg-limit-custom-end",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::limit('The quick brown fox',10,'…')); ?>"
-            },
             "text": "The quick…"
         },
         {
             "id": "arg-limit-variable",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::limit('The quick brown fox',$n)); ?>"
-            },
             "text": "Th..."
         },
         {
             "id": "arg-finish-pipe",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::finish('risky|string:test','|')); ?>"
-            },
             "text": "risky|string:test|"
         },
         {
             "id": "arg-finish-then-start",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::start(\\Pine\\BladeFilters\\BladeFilters::finish('risky|string:test','|'),':')); ?>"
-            },
             "text": ":risky|string:test|"
         },
         {
             "id": "arg-colon-in-string",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::finish('a:b',':c')); ?>"
-            },
             "text": "a:b:c"
         },
         {
             "id": "arg-commas-and-pipes-in-string",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::padLeft('ab',8,'-,|:')); ?>"
-            },
             "text": "-,|:-,ab"
         },
         {
             "id": "arg-spaces-inside",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::substr('My name is', 0 , 2)); ?>"
-            },
             "text": "My"
         },
         {
             "id": "arg-space-after-colon",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::substr('My name is', 0,2)); ?>"
-            },
             "text": "My"
         },
         {
             "id": "arg-space-before-colon",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::substr ('My name is',0,2)); ?>"
-            },
             "text": "My"
         },
         {
             "id": "arg-empty-after-colon",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::trim('a',)); ?>"
-            },
             "text": "a"
         },
         {
             "id": "arg-extra-ignored",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::trim('abc','x')); ?>"
-            },
             "text": "abc"
         },
         {
             "id": "arg-variable-holding-pipes",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::currency($price,$currency)); ?>"
-            },
             "text": "HUF 17.99"
         },
         {
             "id": "str-after",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::after('yabba dabba doo','dabba')); ?>"
-            },
             "text": "doo"
         },
         {
             "id": "str-after-upper-case-name",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::AFTER('yabba dabba doo','dabba')); ?>"
-            },
             "text": "doo"
         },
         {
             "id": "str-after-lower-case-name",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::after('yabba dabba doo','DABBA')); ?>"
-            },
             "text": "yabba dabba doo"
         },
         {
             "id": "str-after-last-camel-case",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::afterLast('yabba dabba doo','dabba')); ?>"
-            },
             "text": "doo"
         },
         {
             "id": "str-after-last-snake-case",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::after_last('apples.are.good','.')); ?>"
-            },
             "error": {
                 "class": "Pine\\BladeFilters\\Exceptions\\MissingBladeFilterException",
                 "message": "after_last",
@@ -674,254 +431,146 @@
         },
         {
             "id": "str-before",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::before('yabba dabba doo','dabba')); ?>"
-            },
             "text": "yabba "
         },
         {
             "id": "str-before-last",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::beforeLast('yabba','b')); ?>"
-            },
             "text": "yab"
         },
         {
             "id": "str-camel",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::camel('foo_bar')); ?>"
-            },
             "text": "fooBar"
         },
         {
             "id": "str-finish",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::finish('ab','/')); ?>"
-            },
             "text": "ab/"
         },
         {
             "id": "str-kebab",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::kebab('FooBar')); ?>"
-            },
             "text": "foo-bar"
         },
         {
             "id": "str-plural-default",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::plural('apple')); ?>"
-            },
             "text": "apples"
         },
         {
             "id": "str-plural-one",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::plural('apple',1)); ?>"
-            },
             "text": "apple"
         },
         {
             "id": "str-plural-two",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::plural('child',2)); ?>"
-            },
             "text": "children"
         },
         {
             "id": "str-plural-variable",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::plural('apple',$n)); ?>"
-            },
             "text": "apples"
         },
         {
             "id": "str-singular",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::singular('apples')); ?>"
-            },
             "text": "apple"
         },
         {
             "id": "str-snake",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::snake('FooBar')); ?>"
-            },
             "text": "foo_bar"
         },
         {
             "id": "str-start",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::start('ab','/')); ?>"
-            },
             "text": "/ab"
         },
         {
             "id": "str-studly",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::studly('foo_bar')); ?>"
-            },
             "text": "FooBar"
         },
         {
             "id": "str-title",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::title('a nice title')); ?>"
-            },
             "text": "A Nice Title"
         },
         {
             "id": "str-upper",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper('hello')); ?>"
-            },
             "text": "HELLO"
         },
         {
             "id": "str-lower",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::lower('HELLO')); ?>"
-            },
             "text": "hello"
         },
         {
             "id": "str-length",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::length('hello')); ?>"
-            },
             "text": "5"
         },
         {
             "id": "str-length-multibyte",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::length('árpamaláta')); ?>"
-            },
             "text": "10"
         },
         {
             "id": "str-ascii",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::ascii('árpamaláta')); ?>"
-            },
             "text": "arpamalata"
         },
         {
             "id": "str-squish",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::squish('  a   b  ')); ?>"
-            },
             "text": "a b"
         },
         {
             "id": "str-headline",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::headline('hello world')); ?>"
-            },
             "text": "Hello World"
         },
         {
             "id": "str-words",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::words('one two three four',3,'…')); ?>"
-            },
             "text": "one two three…"
         },
         {
             "id": "str-repeat",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::repeat('ab',3)); ?>"
-            },
             "text": "ababab"
         },
         {
             "id": "str-pad-left",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::padLeft('ab',5)); ?>"
-            },
             "text": "ab"
         },
         {
             "id": "str-pad-right",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::padRight('ab',5,'.')); ?>"
-            },
             "text": "ab..."
         },
         {
             "id": "str-pad-both",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::padBoth('ab',6,'.')); ?>"
-            },
             "text": "..ab.."
         },
         {
             "id": "str-contains-true",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::contains('abc','b')); ?>"
-            },
             "text": "1"
         },
         {
             "id": "str-contains-false",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::contains('abc','z')); ?>"
-            },
             "text": ""
         },
         {
             "id": "str-ucwords",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::ucwords('hello world')); ?>"
-            },
             "text": "Hello World"
         },
         {
             "id": "str-reverse-is-builtin",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::reverse('ábc')); ?>"
-            },
             "text": "cb��"
         },
         {
             "id": "str-substr-is-builtin",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::substr('árpamaláta',0,3)); ?>"
-            },
             "text": "árp"
         },
         {
             "id": "str-lcfirst-is-builtin",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::lcfirst('Ábc')); ?>"
-            },
             "text": "ábc"
         },
         {
             "id": "quotes-pipe-in-value-string",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper('a|b')); ?>"
-            },
             "text": "A|B"
         },
         {
             "id": "quotes-pipe-in-argument-string",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::finish('ab','|')); ?>"
-            },
             "text": "ab|"
         },
         {
             "id": "quotes-double-quoted-pipe",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::slug(\"a|b\")); ?>"
-            },
             "text": "ab"
         },
         {
             "id": "quotes-escaped-quote-in-string",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::trim(\\Pine\\BladeFilters\\BladeFilters::b\\'c'('a))); ?>"
-            },
             "error": {
                 "class": "ParseError",
                 "message": "syntax error, unexpected token \"\\\", expecting \")\"",
@@ -930,9 +579,6 @@
         },
         {
             "id": "quotes-escaped-double-quote",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::trim(\\Pine\\BladeFilters\\BladeFilters::b\\\"c\"(\"a))); ?>"
-            },
             "error": {
                 "class": "ParseError",
                 "message": "syntax error, unexpected token \"\\\", expecting \")\"",
@@ -941,9 +587,6 @@
         },
         {
             "id": "quotes-pipe-after-closing-quote",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper(\\Pine\\BladeFilters\\BladeFilters::'x'('it\\'s'))); ?>"
-            },
             "error": {
                 "class": "ParseError",
                 "message": "syntax error, unexpected single-quoted string \"x\"",
@@ -952,27 +595,18 @@
         },
         {
             "id": "quotes-unterminated-string",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper('a)); ?>"
-            },
             "error": {
                 "class": "ParseError",
-                "message": "syntax error, unexpected string content \"a)); ?> ?><?php /**PATH /tmp/o...\"",
+                "message": "syntax error, unexpected string content \"a)); ?> ?><?php /**PATH <view>",
                 "wrapped": "Illuminate\\View\\ViewException"
             }
         },
         {
             "id": "quotes-pipe-only-inside-strings",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::trim('a|b' . '|' . $name)); ?>"
-            },
             "text": "a|b|john"
         },
         {
             "id": "or-or-variables",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::$b($a)); ?>"
-            },
             "error": {
                 "class": "Error",
                 "message": "Method name must be a string",
@@ -981,9 +615,6 @@
         },
         {
             "id": "or-or-literals",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::false(true)); ?>"
-            },
             "error": {
                 "class": "Pine\\BladeFilters\\Exceptions\\MissingBladeFilterException",
                 "message": "false",
@@ -992,9 +623,6 @@
         },
         {
             "id": "or-or-then-filter",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper(\\Pine\\BladeFilters\\BladeFilters::$b($a))); ?>"
-            },
             "error": {
                 "class": "Error",
                 "message": "Method name must be a string",
@@ -1003,51 +631,30 @@
         },
         {
             "id": "or-or-before-filter-name",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper($a)); ?>"
-            },
             "text": "A"
         },
         {
             "id": "double-pipe-spaces",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper($name)); ?>"
-            },
             "text": "JOHN"
         },
         {
             "id": "double-pipe-then-filter",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::trim($a)); ?>"
-            },
             "text": "a"
         },
         {
             "id": "bitwise-parenthesized-then-filter",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper(('a' | 'b'))); ?>"
-            },
             "text": "C"
         },
         {
             "id": "bitwise-parenthesized-no-filter",
-            "compiled": {
-                "text": "<?php echo e(('a' | 'b')); ?>"
-            },
             "text": "c"
         },
         {
             "id": "bitwise-integers",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper((1 | 6))); ?>"
-            },
             "text": "7"
         },
         {
             "id": "bitwise-unparenthesized-literal",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::2(1)); ?>"
-            },
             "error": {
                 "class": "ParseError",
                 "message": "syntax error, unexpected integer \"2\"",
@@ -1056,23 +663,14 @@
         },
         {
             "id": "bitwise-variable-filter-name",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::$y($x)); ?>"
-            },
             "text": "a"
         },
         {
             "id": "bitwise-pipe-inside-call",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper(trim('a' | 'b'))); ?>"
-            },
             "text": "C"
         },
         {
             "id": "trailing-pipe",
-            "compiled": {
-                "text": "<?php echo e('a' |); ?>"
-            },
             "error": {
                 "class": "ParseError",
                 "message": "syntax error, unexpected token \")\"",
@@ -1081,9 +679,6 @@
         },
         {
             "id": "leading-pipe",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::'a'()); ?>"
-            },
             "error": {
                 "class": "ParseError",
                 "message": "syntax error, unexpected single-quoted string \"a\"",
@@ -1092,9 +687,6 @@
         },
         {
             "id": "filter-name-is-number",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::1('a')); ?>"
-            },
             "error": {
                 "class": "ParseError",
                 "message": "syntax error, unexpected integer \"1\"",
@@ -1103,9 +695,6 @@
         },
         {
             "id": "filter-name-is-string",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::'upper'('a')); ?>"
-            },
             "error": {
                 "class": "ParseError",
                 "message": "syntax error, unexpected single-quoted string \"upper\"",
@@ -1114,9 +703,6 @@
         },
         {
             "id": "context-raw-echo",
-            "compiled": {
-                "text": "<?php echo 'a' | upper; ?>"
-            },
             "error": {
                 "class": "Error",
                 "message": "Undefined constant \"upper\"",
@@ -1125,16 +711,10 @@
         },
         {
             "id": "context-raw-echo-unchanged",
-            "compiled": {
-                "text": "<?php echo '<b>a</b>'; ?>"
-            },
             "text": "<b>a</b>"
         },
         {
             "id": "context-legacy-echo",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper({ 'a')); ?>}"
-            },
             "error": {
                 "class": "ParseError",
                 "message": "syntax error, unexpected token \"{\"",
@@ -1143,72 +723,42 @@
         },
         {
             "id": "context-escaped-echo",
-            "compiled": {
-                "text": "<h1>{{ val.title | title }}</h1>"
-            },
             "text": "<h1>{{ val.title | title }}</h1>"
         },
         {
             "id": "context-double-escaped-echo",
-            "compiled": {
-                "text": "@{{ 'a' | upper }}"
-            },
             "text": "@{{ 'a' | upper }}"
         },
         {
             "id": "context-comment-before",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper('b')); ?>"
-            },
             "text": "B"
         },
         {
             "id": "context-comment-inside-echo",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper('a')); ?>"
-            },
             "text": "A"
         },
         {
             "id": "context-verbatim",
-            "compiled": {
-                "text": " {{ 'a' | upper }} "
-            },
             "text": "{{ 'a' | upper }} "
         },
         {
             "id": "context-php-block",
-            "compiled": {
-                "text": "<?php $word = 'c'; ?>\n<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper($word)); ?>"
-            },
             "text": "C"
         },
         {
             "id": "context-raw-php-tag",
-            "compiled": {
-                "text": "<?php $x = 1 | 2; ?><?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper('c')); ?>"
-            },
             "text": "C"
         },
         {
             "id": "context-unclosed-echo",
-            "compiled": {
-                "text": "{{ 'a' | upper"
-            },
             "text": "{{ 'a' | upper"
         },
         {
             "id": "context-closing-braces-after",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper('a')); ?> }}"
-            },
             "text": "A }}"
         },
         {
             "id": "context-closing-braces-inside-string",
-            "compiled": {
-                "text": "<?php echo e('); ?>' | upper }}"
-            },
             "error": {
                 "class": "ParseError",
                 "message": "Unclosed '(' does not match '}'",
@@ -1217,9 +767,6 @@
         },
         {
             "id": "context-directive-argument",
-            "compiled": {
-                "text": "<?php echo $__env->make('partial', ['k' => '<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper('a')); ?>'], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>"
-            },
             "error": {
                 "class": "ParseError",
                 "message": "syntax error, unexpected identifier \"a\", expecting \"]\"",
@@ -1227,23 +774,14 @@
             }
         },
         {
-            "id": "context-escaped-directive-arguments",
-            "compiled": {
-                "text": "@include('partial', ['k' => '<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper('a')); ?>'])"
-            }
+            "id": "context-escaped-directive-arguments"
         },
         {
             "id": "context-escaped-directive",
-            "compiled": {
-                "text": "@if(true) <?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper('a')); ?> @endif"
-            },
             "text": "@if(true) A @endif"
         },
         {
             "id": "missing-filter",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::this_filter_does_not_exist('some text')); ?>"
-            },
             "error": {
                 "class": "Pine\\BladeFilters\\Exceptions\\MissingBladeFilterException",
                 "message": "this_filter_does_not_exist",
@@ -1252,9 +790,6 @@
         },
         {
             "id": "missing-after-valid",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::nope(\\Pine\\BladeFilters\\BladeFilters::upper('a'))); ?>"
-            },
             "error": {
                 "class": "Pine\\BladeFilters\\Exceptions\\MissingBladeFilterException",
                 "message": "nope",
@@ -1263,9 +798,6 @@
         },
         {
             "id": "missing-with-arguments",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::nope('a',1,2)); ?>"
-            },
             "error": {
                 "class": "Pine\\BladeFilters\\Exceptions\\MissingBladeFilterException",
                 "message": "nope",
@@ -1274,9 +806,6 @@
         },
         {
             "id": "missing-php-function",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::strtolower('A')); ?>"
-            },
             "error": {
                 "class": "Pine\\BladeFilters\\Exceptions\\MissingBladeFilterException",
                 "message": "strtolower",
@@ -1285,9 +814,6 @@
         },
         {
             "id": "missing-underscore-name",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::slugify('a b')); ?>"
-            },
             "error": {
                 "class": "Pine\\BladeFilters\\Exceptions\\MissingBladeFilterException",
                 "message": "slugify",
@@ -1296,37 +822,22 @@
         },
         {
             "id": "resolve-upper-case-str-method",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::SLUG('a b')); ?>"
-            },
             "text": "a-b"
         },
         {
             "id": "resolve-capitalized-str-method",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::Slug('a b')); ?>"
-            },
             "text": "a-b"
         },
         {
             "id": "resolve-upper-case-builtin",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::UCFirst('abc')); ?>"
-            },
             "text": "Abc"
         },
         {
             "id": "resolve-upper-case-currency",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::CURRENCY('1','X')); ?>"
-            },
             "text": "X 1"
         },
         {
             "id": "resolve-snake-case-str-method",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::after_last('apples.are.good','.')); ?>"
-            },
             "error": {
                 "class": "Pine\\BladeFilters\\Exceptions\\MissingBladeFilterException",
                 "message": "after_last",
@@ -1335,58 +846,34 @@
         },
         {
             "id": "macro-basic",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::exclaim('hi')); ?>"
-            },
             "text": "hi!"
         },
         {
             "id": "macro-with-argument",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::exclaim('hi','?')); ?>"
-            },
             "text": "hi?"
         },
         {
             "id": "macro-default-arguments",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::wrap('x')); ?>"
-            },
             "text": "[x]"
         },
         {
             "id": "macro-two-arguments",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::wrap('x','<','>')); ?>"
-            },
             "text": "&lt;x&gt;"
         },
         {
             "id": "macro-shadows-str-method",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::slug('a b')); ?>"
-            },
             "text": "macro:a b"
         },
         {
             "id": "macro-shadows-str-method-chain",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper(\\Pine\\BladeFilters\\BladeFilters::slug('a b'))); ?>"
-            },
             "text": "MACRO:A B"
         },
         {
             "id": "macro-cannot-shadow-builtin",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::trim(' a ')); ?>"
-            },
             "text": "a"
         },
         {
             "id": "macro-upper-case-differs",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::Exclaim('hi')); ?>"
-            },
             "error": {
                 "class": "Pine\\BladeFilters\\Exceptions\\MissingBladeFilterException",
                 "message": "Exclaim",
@@ -1395,23 +882,14 @@
         },
         {
             "id": "macro-then-str-method",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper(\\Pine\\BladeFilters\\BladeFilters::exclaim('hi'))); ?>"
-            },
             "text": "HI!"
         },
         {
             "id": "str-macro",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::shout('hi')); ?>"
-            },
             "text": "HI!"
         },
         {
             "id": "str-macro-upper-case",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::SHOUT('hi')); ?>"
-            },
             "error": {
                 "class": "Pine\\BladeFilters\\Exceptions\\MissingBladeFilterException",
                 "message": "SHOUT",
@@ -1420,9 +898,6 @@
         },
         {
             "id": "macro-not-defined",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::exclaim('hi')); ?>"
-            },
             "error": {
                 "class": "Pine\\BladeFilters\\Exceptions\\MissingBladeFilterException",
                 "message": "exclaim",
@@ -1431,121 +906,70 @@
         },
         {
             "id": "escape-markup-in-value",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper('<b>hi</b>')); ?>"
-            },
             "text": "&lt;B&gt;HI&lt;/B&gt;"
         },
         {
             "id": "escape-ampersand",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::slug('a & b')); ?>"
-            },
             "text": "a-b"
         },
         {
             "id": "escape-quotes-in-value",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper('\"q\"')); ?>"
-            },
             "text": "&quot;Q&quot;"
         },
         {
             "id": "escape-untouched-markup",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::trim('<i>x</i>')); ?>"
-            },
             "text": "&lt;i&gt;x&lt;/i&gt;"
         },
         {
             "id": "escape-single-quote",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper(\"it's\")); ?>"
-            },
             "text": "IT&#039;S"
         },
         {
             "id": "escape-markup-from-argument",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::currency('1','<b>')); ?>"
-            },
             "text": "&lt;b&gt; 1"
         },
         {
             "id": "escape-double-encoded-entity",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::trim('&amp;')); ?>"
-            },
             "text": "&amp;amp;"
         },
         {
             "id": "result-bool-true",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::contains('abc','b')); ?>"
-            },
             "text": "1"
         },
         {
             "id": "result-bool-false",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::contains('abc','z')); ?>"
-            },
             "text": ""
         },
         {
             "id": "result-integer",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::length('abc')); ?>"
-            },
             "text": "3"
         },
         {
             "id": "result-integer-then-string-filter",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper(\\Pine\\BladeFilters\\BladeFilters::length('abc'))); ?>"
-            },
             "text": "3"
         },
         {
             "id": "result-bool-then-string-filter",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper(\\Pine\\BladeFilters\\BladeFilters::contains('abc','b'))); ?>"
-            },
             "text": "1"
         },
         {
             "id": "arg-colon-truncation",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::substr('abcdef',0)); ?>"
-            },
             "text": "abcdef"
         },
         {
             "id": "arg-colon-inside-arguments",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::substr('abcdef',0, 1)); ?>"
-            },
             "text": "a"
         },
         {
             "id": "value-contains-the-chain-text",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper(\"\" . $name)); ?>"
-            },
             "text": "JOHN"
         },
         {
             "id": "value-pipe-arrives-in-data",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::trim($pipe_text)); ?>"
-            },
             "text": "a|b"
         },
         {
             "id": "arg-labeled",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::substr('abcdef',start)); ?>"
-            },
             "error": {
                 "class": "Error",
                 "message": "Undefined constant \"start\"",
@@ -1554,9 +978,6 @@
         },
         {
             "id": "closure-then-filter",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper(\\Pine\\BladeFilters\\BladeFilters::x + 1(\\Pine\\BladeFilters\\BladeFilters::x()))); ?>"
-            },
             "error": {
                 "class": "ParseError",
                 "message": "syntax error, unexpected token \"(\", expecting \")\"",
@@ -1565,9 +986,6 @@
         },
         {
             "id": "closure-arguments",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::upper(items.filter(|row| row.on).len())); ?>"
-            },
             "error": {
                 "class": "ParseError",
                 "message": "syntax error, unexpected token \"|\"",
@@ -1576,9 +994,6 @@
         },
         {
             "id": "or-or-logical",
-            "compiled": {
-                "text": "<?php echo e(\\Pine\\BladeFilters\\BladeFilters::$b($a)); ?>"
-            },
             "error": {
                 "class": "Error",
                 "message": "Method name must be a string",
@@ -1587,9 +1002,6 @@
         },
         {
             "id": "context-component-attribute",
-            "compiled": {
-                "text": "<?php if (isset($component)) { $__componentOriginal5194778a3a7b899dcee5619d0610f5cf = $component; } ?>\n<?php if (isset($attributes)) { $__attributesOriginal5194778a3a7b899dcee5619d0610f5cf = $attributes; } ?>\n<?php $component = Illuminate\\View\\AnonymousComponent::resolve(['view' => 'components.alert','data' => ['title' => ''.e('a b' | slug).'']] + (isset($attributes) && $attributes instanceof Illuminate\\View\\ComponentAttributeBag ? $attributes->all() : [])); ?>\n<?php $component->withName('alert'); ?>\n<?php if ($component->shouldRender()): ?>\n<?php $__env->startComponent($component->resolveView(), $component->data()); ?>\n<?php if (isset($attributes) && $attributes instanceof Illuminate\\View\\ComponentAttributeBag): ?>\n<?php $attributes = $attributes->except(\\Illuminate\\View\\AnonymousComponent::ignoredParameterNames()); ?>\n<?php endif; ?>\n<?php $component->withAttributes(['title' => ''.e('a b' | slug).'']); ?>\n<?php echo $__env->renderComponent(); ?>\n<?php endif; ?>\n<?php if (isset($__attributesOriginal5194778a3a7b899dcee5619d0610f5cf)): ?>\n<?php $attributes = $__attributesOriginal5194778a3a7b899dcee5619d0610f5cf; ?>\n<?php unset($__attributesOriginal5194778a3a7b899dcee5619d0610f5cf); ?>\n<?php endif; ?>\n<?php if (isset($__componentOriginal5194778a3a7b899dcee5619d0610f5cf)): ?>\n<?php $component = $__componentOriginal5194778a3a7b899dcee5619d0610f5cf; ?>\n<?php unset($__componentOriginal5194778a3a7b899dcee5619d0610f5cf); ?>\n<?php endif; ?>"
-            },
             "error": {
                 "class": "Error",
                 "message": "Undefined constant \"slug\"",
@@ -1598,14 +1010,159 @@
         },
         {
             "id": "context-component-bound-attribute",
-            "compiled": {
-                "text": "<?php if (isset($component)) { $__componentOriginal5194778a3a7b899dcee5619d0610f5cf = $component; } ?>\n<?php if (isset($attributes)) { $__attributesOriginal5194778a3a7b899dcee5619d0610f5cf = $attributes; } ?>\n<?php $component = Illuminate\\View\\AnonymousComponent::resolve(['view' => 'components.alert','data' => ['title' => 'a b' | slug]] + (isset($attributes) && $attributes instanceof Illuminate\\View\\ComponentAttributeBag ? $attributes->all() : [])); ?>\n<?php $component->withName('alert'); ?>\n<?php if ($component->shouldRender()): ?>\n<?php $__env->startComponent($component->resolveView(), $component->data()); ?>\n<?php if (isset($attributes) && $attributes instanceof Illuminate\\View\\ComponentAttributeBag): ?>\n<?php $attributes = $attributes->except(\\Illuminate\\View\\AnonymousComponent::ignoredParameterNames()); ?>\n<?php endif; ?>\n<?php $component->withAttributes(['title' => \\Illuminate\\View\\Compilers\\BladeCompiler::sanitizeComponentAttribute('a b' | slug)]); ?>\n<?php echo $__env->renderComponent(); ?>\n<?php endif; ?>\n<?php if (isset($__attributesOriginal5194778a3a7b899dcee5619d0610f5cf)): ?>\n<?php $attributes = $__attributesOriginal5194778a3a7b899dcee5619d0610f5cf; ?>\n<?php unset($__attributesOriginal5194778a3a7b899dcee5619d0610f5cf); ?>\n<?php endif; ?>\n<?php if (isset($__componentOriginal5194778a3a7b899dcee5619d0610f5cf)): ?>\n<?php $component = $__componentOriginal5194778a3a7b899dcee5619d0610f5cf; ?>\n<?php unset($__componentOriginal5194778a3a7b899dcee5619d0610f5cf); ?>\n<?php endif; ?>"
-            },
             "error": {
                 "class": "Error",
                 "message": "Undefined constant \"slug\"",
                 "wrapped": "Illuminate\\View\\ViewException"
             }
+        },
+        {
+            "id": "filter-name-is-zero",
+            "error": {
+                "class": "TypeError",
+                "message": "Unsupported operand types: string | int",
+                "wrapped": "Illuminate\\View\\ViewException"
+            }
+        },
+        {
+            "id": "macro-has-macro-filter",
+            "text": ""
+        },
+        {
+            "id": "macro-has-macro-filter-defined",
+            "text": "1"
+        },
+        {
+            "id": "macro-flush-from-template",
+            "text": "1||"
+        },
+        {
+            "id": "macro-macro-from-template",
+            "error": {
+                "class": "ArgumentCountError",
+                "message": "Too few arguments to function Pine\\BladeFilters\\BladeFilters::macro(), 1 passed and exactly 2 expected",
+                "wrapped": "Illuminate\\View\\ViewException"
+            }
+        },
+        {
+            "id": "macro-mixin-from-template",
+            "error": {
+                "class": "ReflectionException",
+                "message": "Class \"x\" does not exist",
+                "wrapped": "Illuminate\\View\\ViewException"
+            }
+        },
+        {
+            "id": "str-is-json-integer",
+            "text": ""
+        },
+        {
+            "id": "str-is-json-string",
+            "text": "1"
+        },
+        {
+            "id": "str-is-pattern-first",
+            "text": "1"
+        },
+        {
+            "id": "str-replace-search-first",
+            "text": "-"
+        },
+        {
+            "id": "str-plural-countable",
+            "text": "apples"
+        },
+        {
+            "id": "str-plural-prepend-count",
+            "text": "2 apples"
+        },
+        {
+            "id": "result-array",
+            "error": {
+                "class": "TypeError",
+                "message": "htmlspecialchars(): Argument #1 ($string) must be of type string, array given",
+                "wrapped": "Illuminate\\View\\ViewException"
+            }
+        },
+        {
+            "id": "date-relative-to-absolute",
+            "text": "2000-01-01"
+        },
+        {
+            "id": "date-with-offset",
+            "text": "1999-12-31"
+        },
+        {
+            "id": "date-invalid-calendar",
+            "text": "1999-03-03"
+        },
+        {
+            "id": "date-slash-datetime",
+            "text": "23:59:59"
+        },
+        {
+            "id": "date-day-first-dashes",
+            "text": "1999-12-31"
+        },
+        {
+            "id": "date-month-first-slashes",
+            "text": "1999-12-31"
+        },
+        {
+            "id": "date-month-name",
+            "text": "Friday 31 December"
+        },
+        {
+            "id": "date-with-offset-time",
+            "text": "21:59:59"
+        },
+        {
+            "id": "date-with-short-offset",
+            "text": "2000-01-01 04:59:59"
+        },
+        {
+            "id": "engine-or-or-in-value",
+            "text": "1"
+        },
+        {
+            "id": "str-markdown-echo",
+            "text": "&lt;p&gt;&lt;strong&gt;a&lt;/strong&gt;&lt;/p&gt;\n"
+        },
+        {
+            "id": "str-inline-markdown-echo",
+            "text": "&lt;strong&gt;a&lt;/strong&gt;\n"
+        },
+        {
+            "id": "macro-has-macro-non-string-value",
+            "error": {
+                "class": "TypeError",
+                "message": "Cannot access offset of type array in isset or empty",
+                "wrapped": "Illuminate\\View\\ViewException"
+            }
+        },
+        {
+            "id": "str-replace-value-is-the-search",
+            "text": "X"
+        },
+        {
+            "id": "str-is-value-is-not-the-pattern",
+            "text": ""
+        },
+        {
+            "id": "str-match-value-is-not-a-pattern",
+            "error": {
+                "class": "ErrorException",
+                "message": "preg_match(): Delimiter must not be alphanumeric, backslash, or NUL byte",
+                "wrapped": "Illuminate\\View\\ViewException"
+            }
+        },
+        {
+            "id": "str-match-value-is-the-pattern",
+            "text": "b"
+        },
+        {
+            "id": "str-remove-value-is-the-search",
+            "text": "b"
         }
     ]
 }

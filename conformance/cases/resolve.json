@@ -12,6 +12,11 @@
     { "id": "resolve-str-macro", "macros": ["str-shout"], "call": "shout", "args": ["hi"] },
     { "id": "resolve-str-macro-upper-case", "macros": ["str-shout"], "throws": "MissingBladeFilterException", "call": "SHOUT", "args": ["hi"] },
     { "id": "resolve-macro-shadows-str-method", "macros": ["blade-slug-override"], "call": "slug", "args": ["a b"] },
-    { "id": "resolve-builtin-wins-over-macro", "macros": ["blade-trim-shadow"], "call": "trim", "args": [" a "] }
+    { "id": "resolve-builtin-wins-over-macro", "macros": ["blade-trim-shadow"], "call": "trim", "args": [" a "] },
+    { "id": "resolve-base-call-static-macro", "macros": ["blade-exclaim"], "call": "__baseCallStatic", "args": ["exclaim", ["hi"]] },
+    { "id": "resolve-base-call-static-missing", "call": "__baseCallStatic", "args": ["nope", ["hi"]], "throws": "BadMethodCallException" },
+    { "id": "resolve-call-instance", "macros": ["blade-exclaim"], "call": "exclaim", "args": ["hi"], "instance": true },
+    { "id": "resolve-call-instance-missing", "call": "nope", "args": ["hi"], "instance": true, "throws": "MissingBladeFilterException" },
+    { "id": "resolve-call-instance-builtin", "call": "currency", "args": ["1", "X"], "instance": true }
   ]
 }

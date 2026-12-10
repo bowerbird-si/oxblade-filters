@@ -1,0 +1,407 @@
+{
+  "compile": {
+    "transform-argument-with-nested-call": {
+      "php": {"kind": "count", "count": 0},
+      "rust": {"kind": "count", "count": 1},
+      "reason": "PHP's chain regex stops at the first unquoted `)`, so it finds no filter pipe. The port reads the brackets and finds the filter."
+    },
+    "transform-argument-with-parentheses": {
+      "php": {"kind": "count", "count": 0},
+      "rust": {"kind": "count", "count": 1},
+      "reason": "PHP's chain regex stops at the first unquoted `)`, so it finds no filter pipe. The port reads the brackets and finds the filter."
+    },
+    "transform-bitwise-unparenthesized": {
+      "php": {"kind": "count", "count": 1},
+      "rust": {"kind": "error", "phase": "Syntax"},
+      "reason": "PHP takes `2` for a filter name and builds a call that PHP cannot parse. The port requires a name after the pipe."
+    },
+    "transform-bitwise-variable-name": {
+      "php": {"kind": "count", "count": 1},
+      "rust": {"kind": "error", "phase": "Syntax"},
+      "reason": "PHP takes `$y` for a filter name and builds a call whose filter is named by the variable. The port requires a name after the pipe."
+    },
+    "transform-closing-braces-inside-string": {
+      "php": {"kind": "count", "count": 0},
+      "rust": {"kind": "count", "count": 1},
+      "reason": "PHP's outer regex ends the echo at the `}}` inside the string, so the echo has no filter. The port reads the string as one token and finds the filter."
+    },
+    "transform-closure-then-filter": {
+      "php": {"kind": "count", "count": 3},
+      "rust": {"kind": "count", "count": 1},
+      "reason": "PHP drops the empty filter and makes `x`, `x + 1` and `upper` into three filters. The port reads a closure and finds the one filter after it."
+    },
+    "transform-colon-inside-arguments": {
+      "php": {"kind": "count", "count": 1},
+      "rust": {"kind": "error", "phase": "Syntax"},
+      "reason": "PHP keeps the text up to the second colon as the arguments and drops what follows. The port passes everything after the first colon to the engine."
+    },
+    "transform-colon-truncation": {
+      "php": {"kind": "count", "count": 1},
+      "rust": {"kind": "error", "phase": "Syntax"},
+      "reason": "PHP keeps the text up to the second colon as the arguments and drops what follows. The port passes everything after the first colon to the engine."
+    },
+    "transform-colon-without-arguments": {
+      "php": {"kind": "count", "count": 1},
+      "rust": {"kind": "error", "phase": "Syntax"},
+      "reason": "PHP adds a comma after the filter's name, and PHP accepts it as a trailing comma. The port rejects a colon that no argument follows."
+    },
+    "transform-comment": {
+      "php": {"kind": "count", "count": 1},
+      "rust": {"kind": "count", "count": 0},
+      "reason": "PHP rewrites the echo inside the comment it stores as a PHP comment, where it never runs. The port never sees an echo inside a comment. Both render nothing."
+    },
+    "transform-directive-argument": {
+      "php": {"kind": "count", "count": 1},
+      "rust": {"kind": "count", "count": 0},
+      "reason": "PHP rewrites the echo inside the directive's arguments. The engine leaves directive arguments alone, so it finds no echo there."
+    },
+    "transform-double-pipe-spaces": {
+      "php": {"kind": "count", "count": 1},
+      "rust": {"kind": "error", "phase": "Syntax"},
+      "reason": "PHP's `array_filter` drops the empty piece between the two pipes, so `upper` is the only filter. The port requires a filter name after every pipe."
+    },
+    "transform-double-pipe-with-spaces": {
+      "php": {"kind": "count", "count": 1},
+      "rust": {"kind": "error", "phase": "Syntax"},
+      "reason": "PHP's `array_filter` drops the empty piece between the two pipes, so `upper` is the only filter. The port requires a filter name after every pipe."
+    },
+    "transform-escaped-double-quote": {
+      "php": {"kind": "count", "count": 2},
+      "rust": {"kind": "count", "count": 1},
+      "reason": "PHP counts quotes without regard for the escape, so it reads a filter pipe inside the string and makes two calls. The port reads the escape and makes one."
+    },
+    "transform-escaped-quote-in-string": {
+      "php": {"kind": "count", "count": 2},
+      "rust": {"kind": "count", "count": 1},
+      "reason": "PHP counts quotes without regard for the escape, so it reads a filter pipe inside the string and makes two calls. The port reads the escape and makes one."
+    },
+    "transform-filter-name-is-string": {
+      "php": {"kind": "count", "count": 1},
+      "rust": {"kind": "error", "phase": "Syntax"},
+      "reason": "PHP takes `'upper'` for a filter name and builds a call that PHP cannot parse. The port requires a name after the pipe."
+    },
+    "transform-leading-pipe": {
+      "php": {"kind": "count", "count": 1},
+      "rust": {"kind": "count", "count": 0},
+      "reason": "PHP drops the empty piece before the first pipe and takes `'a'` for the filter name. The port leaves a leading pipe to the engine, which expects an expression before it."
+    },
+    "transform-legacy-echo": {
+      "php": {"kind": "count", "count": 1},
+      "rust": {"kind": "count", "count": 0},
+      "reason": "PHP's outer regex matches a legacy `{{{ … }}}` echo as well and rewrites it into text Blade cannot parse. The engine leaves legacy echoes alone."
+    },
+    "transform-multiline": {
+      "php": {"kind": "count", "count": 0},
+      "rust": {"kind": "count", "count": 1},
+      "reason": "PHP's outer regex has no `s` flag, so an echo that spans lines is never filtered. The port filters it."
+    },
+    "transform-or-or": {
+      "php": {"kind": "count", "count": 1},
+      "rust": {"kind": "count", "count": 0},
+      "reason": "PHP reads the first bar of `||` as an empty filter, drops it, and makes the second bar the pipe of a filter named `b`. The port reads the logical or and finds no filter."
+    },
+    "transform-or-or-before-filter-name": {
+      "php": {"kind": "count", "count": 1},
+      "rust": {"kind": "count", "count": 0},
+      "reason": "PHP drops the empty filter before `||` and calls `upper`; the port reads `||` as the logical or, which needs a boolean after it, and finds no filter."
+    },
+    "transform-or-or-then-filter": {
+      "php": {"kind": "count", "count": 2},
+      "rust": {"kind": "count", "count": 1},
+      "reason": "PHP reads the first bar of `||` as an empty filter and makes two calls; the port reads the logical or and makes one."
+    },
+    "transform-spaced-empty-closure": {
+      "php": {"kind": "count", "count": 1},
+      "rust": {"kind": "count", "count": 0},
+      "reason": "PHP drops the empty filter between the pipes and calls a filter named `1`. The port reads the pipes as a closure's parameters and finds no filter."
+    },
+    "transform-trailing-pipe": {
+      "php": {"kind": "count", "count": 0},
+      "rust": {"kind": "error", "phase": "Syntax"},
+      "reason": "PHP drops the empty piece after the last pipe, which leaves a call with no name that Blade cannot parse. The port rejects a pipe that no filter follows."
+    },
+    "transform-verbatim": {
+      "php": {"kind": "count", "count": 1},
+      "rust": {"kind": "count", "count": 0},
+      "reason": "PHP rewrites the echo inside the `@verbatim` block it has stored, where it never runs. The port never sees it. Both render the text as it is."
+    }
+  },
+  "echo": {
+    "arg-colon-inside-arguments": {
+      "php": {"kind": "text", "text": "a"},
+      "rust": {"kind": "error", "phase": "Syntax"},
+      "reason": "PHP keeps `0, 1` as the arguments and drops `:2`. The port passes `0, 1:2` to the engine, which rejects a label at the top level of arguments."
+    },
+    "arg-colon-truncation": {
+      "php": {"kind": "text", "text": "abcdef"},
+      "rust": {"kind": "error", "phase": "Syntax"},
+      "reason": "PHP keeps `0` as the arguments and drops `:2`. The port passes `0:2` to the engine, which rejects a label at the top level of arguments."
+    },
+    "arg-empty-after-colon": {
+      "php": {"kind": "text", "text": "a"},
+      "rust": {"kind": "error", "phase": "Syntax"},
+      "reason": "PHP adds a comma after the filter's name, and PHP accepts it as a trailing comma. The port rejects a colon that no argument follows."
+    },
+    "arg-labeled": {
+      "php": {"kind": "error", "class": "Error"},
+      "rust": {"kind": "error", "phase": "Syntax"},
+      "reason": "PHP evaluates `start` as a constant, which does not exist. The port rejects a labeled argument at compile time."
+    },
+    "arg-substr-parenthesized-expression": {
+      "php": {"kind": "error", "class": "ParseError"},
+      "rust": {"kind": "text", "text": "cd"},
+      "reason": "PHP's chain regex stops at the first unquoted `)`, so the echo is not filtered; Blade then fails on the arguments. The port filters it."
+    },
+    "bitwise-integers": {
+      "php": {"kind": "text", "text": "7"},
+      "rust": {"kind": "error", "phase": "Syntax"},
+      "reason": "PHP has a bitwise `|`. The Rust dialect has none, so the engine rejects the expression; the port leaves a pipe inside brackets to the engine."
+    },
+    "bitwise-parenthesized-no-filter": {
+      "php": {"kind": "text", "text": "c"},
+      "rust": {"kind": "error", "phase": "Syntax"},
+      "reason": "PHP has a bitwise `|`. The Rust dialect has none, so the engine rejects the expression; the port leaves a pipe inside brackets to the engine."
+    },
+    "bitwise-parenthesized-then-filter": {
+      "php": {"kind": "text", "text": "C"},
+      "rust": {"kind": "error", "phase": "Syntax"},
+      "reason": "PHP has a bitwise `|`. The Rust dialect has none, so the engine rejects the expression; the port leaves a pipe inside brackets to the engine."
+    },
+    "bitwise-pipe-inside-call": {
+      "php": {"kind": "text", "text": "C"},
+      "rust": {"kind": "error", "phase": "Syntax"},
+      "reason": "PHP has a bitwise `|`. The Rust dialect has none, so the engine rejects the expression; the port leaves a pipe inside brackets to the engine."
+    },
+    "bitwise-unparenthesized-literal": {
+      "php": {"kind": "error", "class": "ParseError"},
+      "rust": {"kind": "error", "phase": "Syntax"},
+      "reason": "PHP takes `2` for a filter name; Blade then fails to parse the call. The port requires a name after the pipe and rejects the echo at compile time."
+    },
+    "bitwise-variable-filter-name": {
+      "php": {"kind": "text", "text": "a"},
+      "rust": {"kind": "error", "phase": "Render"},
+      "reason": "PHP builds a call whose filter is named by `$y`, so `trim` runs. The port takes `y` for the filter name itself and fails at render time, because no filter has it."
+    },
+    "closure-arguments": {
+      "php": {"kind": "error", "class": "ParseError"},
+      "rust": {"kind": "text", "text": "2"},
+      "reason": "PHP finds the pipe inside the closure's parameters and builds a call Blade cannot parse. The port reads the closure and filters its result."
+    },
+    "closure-then-filter": {
+      "php": {"kind": "error", "class": "ParseError"},
+      "rust": {"kind": "error", "phase": "Render"},
+      "reason": "PHP makes `x`, `x + 1` and `upper` into filters; Blade then fails to parse the result. The port reads a closure and passes it to `upper`, which refuses it."
+    },
+    "context-closing-braces-inside-string": {
+      "php": {"kind": "error", "class": "ParseError"},
+      "rust": {"kind": "text", "text": "}}"},
+      "reason": "PHP's outer regex ends the echo at the `}}` inside the string, and Blade fails on the text that follows. The port reads the string as one token and filters it."
+    },
+    "context-component-attribute": {
+      "php": {"kind": "error", "class": "Error"},
+      "rust": {"kind": "text", "text": "<divtitle=\"a-b\">a-b</div>"},
+      "reason": "PHP runs its extension after it has compiled component tags, so the filter in an attribute never runs and PHP reads `slug` as a constant. The engine transforms attribute echoes, so the filter runs."
+    },
+    "context-component-bound-attribute": {
+      "php": {"kind": "error", "class": "Error"},
+      "rust": {"kind": "error", "phase": "Syntax"},
+      "reason": "PHP never applies its extension to a component tag, so the pipe stays in the bound attribute and PHP reads `slug` as a constant. A bound attribute is not an echo, so the engine rejects the pipe."
+    },
+    "context-directive-argument": {
+      "php": {"kind": "error", "class": "ParseError"},
+      "rust": {"kind": "text", "text": "[{{ &#039;a&#039; | upper }}]"},
+      "reason": "PHP rewrites the echo inside the directive's arguments, where Blade compiles it again and fails. The engine leaves directive arguments alone, so the text passes on as it is."
+    },
+    "context-legacy-echo": {
+      "php": {"kind": "error", "class": "ParseError"},
+      "rust": {"kind": "error", "phase": "Syntax"},
+      "reason": "PHP's outer regex matches a legacy `{{{ … }}}` echo as well and rewrites it into text Blade cannot parse. The engine leaves legacy echoes alone and rejects this one."
+    },
+    "context-raw-echo": {
+      "php": {"kind": "error", "class": "Error"},
+      "rust": {"kind": "error", "phase": "Syntax"},
+      "reason": "PHP's outer regex matches a raw echo as well and leaves `'a' | upper` in it, so PHP reads `upper` as a constant. The engine does not transform raw echoes and rejects the pipe in one."
+    },
+    "context-raw-echo-unchanged": {
+      "php": {"kind": "text", "text": "<b>a</b>"},
+      "rust": {"kind": "error", "phase": "Render"},
+      "reason": "PHP prints a raw echo of a string as it is. The engine prints only trusted HTML from a raw echo."
+    },
+    "context-raw-php-tag": {
+      "php": {"kind": "text", "text": "C"},
+      "rust": {"kind": "error", "phase": "Parse"},
+      "reason": "PHP runs the tag and prints nothing for it. The engine rejects a PHP tag at compile time."
+    },
+    "context-unclosed-echo": {
+      "php": {"kind": "text", "text": "{{ 'a' | upper"},
+      "rust": {"kind": "error", "phase": "Lex"},
+      "reason": "PHP prints an echo that is never closed as it is. The engine reports the echo as unclosed."
+    },
+    "date-invalid-calendar": {
+      "php": {"kind": "text", "text": "1999-03-03"},
+      "rust": {"kind": "text", "text": "1970-01-01"},
+      "reason": "PHP's `strtotime` rolls 31 February over to 3 March. The port's date reader takes only dates that are in the calendar, so it gives the epoch."
+    },
+    "date-relative-to-absolute": {
+      "php": {"kind": "text", "text": "2000-01-01"},
+      "rust": {"kind": "text", "text": "1970-01-01"},
+      "reason": "PHP's `strtotime` resolves `+1 day` against the date. The port's date reader has no relative parts, so it gives the epoch."
+    },
+    "double-pipe-spaces": {
+      "php": {"kind": "text", "text": "JOHN"},
+      "rust": {"kind": "error", "phase": "Syntax"},
+      "reason": "PHP's `array_filter` drops the empty piece between the two pipes, so `upper` is the only filter. The port requires a filter name after every pipe."
+    },
+    "double-pipe-then-filter": {
+      "php": {"kind": "text", "text": "a"},
+      "rust": {"kind": "error", "phase": "Render"},
+      "reason": "PHP drops the empty filter before `||` and calls `trim`. The port reads `||` as the logical or, which needs a boolean after it, and fails at render time."
+    },
+    "filter-name-is-number": {
+      "php": {"kind": "error", "class": "ParseError"},
+      "rust": {"kind": "error", "phase": "Syntax"},
+      "reason": "PHP takes `1` for a filter name; Blade then fails to parse the call. The port requires a name after the pipe."
+    },
+    "filter-name-is-string": {
+      "php": {"kind": "error", "class": "ParseError"},
+      "rust": {"kind": "error", "phase": "Syntax"},
+      "reason": "PHP takes `'upper'` for a filter name; Blade then fails to parse the call. The port requires a name after the pipe."
+    },
+    "filter-name-is-zero": {
+      "php": {"kind": "error", "class": "TypeError"},
+      "rust": {"kind": "error", "phase": "Syntax"},
+      "reason": "PHP's `array_filter` drops a filter named `0`, which leaves `'a' | 0` for PHP to read as a bitwise or. The port requires a name after the pipe."
+    },
+    "leading-pipe": {
+      "php": {"kind": "error", "class": "ParseError"},
+      "rust": {"kind": "error", "phase": "Syntax"},
+      "reason": "PHP drops the empty piece before the first pipe and takes `'a'` for the filter name; Blade then fails to parse the call. The port leaves a leading pipe to the engine, which rejects it."
+    },
+    "macro-flush-from-template": {
+      "php": {"kind": "text", "text": "1||"},
+      "rust": null,
+      "reason": "PHP lets a template empty the registry while the page renders. The port has no such filter: a template cannot change the registry."
+    },
+    "macro-has-macro-non-string-value": {
+      "php": {"kind": "error", "class": "TypeError"},
+      "rust": {"kind": "text", "text": ""},
+      "reason": "PHP's `hasMacro` fails on a list. The port answers false for any value that is not a string."
+    },
+    "macro-macro-from-template": {
+      "php": {"kind": "error", "class": "ArgumentCountError"},
+      "rust": null,
+      "reason": "PHP calls `BladeFilters::macro` with the echo's value and fails for want of a second argument. The port has no such filter: a template cannot change the registry."
+    },
+    "macro-mixin-from-template": {
+      "php": {"kind": "error", "class": "ReflectionException"},
+      "rust": null,
+      "reason": "PHP calls `BladeFilters::mixin` with the echo's value and fails on the class name. The port has no such filter: a template cannot change the registry."
+    },
+    "or-or-before-filter-name": {
+      "php": {"kind": "text", "text": "A"},
+      "rust": {"kind": "error", "phase": "Render"},
+      "reason": "PHP drops the empty filter before `||` and calls `upper`. The port reads `||` as the logical or, which needs a boolean after it, and fails at render time."
+    },
+    "or-or-literals": {
+      "php": {"kind": "error", "class": "MissingBladeFilterException"},
+      "rust": {"kind": "text", "text": "true"},
+      "reason": "PHP drops the empty filter before `||` and calls a filter named `false`, which does not exist. The port reads the logical or."
+    },
+    "or-or-logical": {
+      "php": {"kind": "error", "class": "Error"},
+      "rust": {"kind": "text", "text": "1"},
+      "reason": "PHP drops the empty filter before `||` and calls a filter whose name is the value of `$b`, a boolean here, which PHP refuses. The port reads the logical or."
+    },
+    "or-or-then-filter": {
+      "php": {"kind": "error", "class": "Error"},
+      "rust": {"kind": "text", "text": "1"},
+      "reason": "PHP drops the empty filter before `||` and calls a filter whose name is the value of `$b`, a boolean here, which PHP refuses. The port reads the logical or, then filters."
+    },
+    "or-or-variables": {
+      "php": {"kind": "error", "class": "Error"},
+      "rust": {"kind": "text", "text": "true"},
+      "reason": "PHP drops the empty filter before `||` and calls a filter whose name is the value of `$b`, a boolean here, which PHP refuses. The port reads the logical or."
+    },
+    "quotes-escaped-double-quote": {
+      "php": {"kind": "error", "class": "ParseError"},
+      "rust": {"kind": "text", "text": "a|b&quot;c"},
+      "reason": "PHP counts quotes without regard for the escape, so it reads a filter pipe inside the string; Blade then fails on the broken string. The port filters the whole string."
+    },
+    "quotes-escaped-quote-in-string": {
+      "php": {"kind": "error", "class": "ParseError"},
+      "rust": {"kind": "text", "text": "a|b&#039;c"},
+      "reason": "PHP counts quotes without regard for the escape, so it reads a filter pipe inside the string; Blade then fails on the broken string. The port filters the whole string."
+    },
+    "quotes-pipe-after-closing-quote": {
+      "php": {"kind": "error", "class": "ParseError"},
+      "rust": {"kind": "error", "phase": "Syntax"},
+      "reason": "PHP counts quotes without regard for the escape, so it reads two filters and Blade fails on the result. The port requires a filter name after the pipe."
+    },
+    "quotes-unterminated-string": {
+      "php": {"kind": "error", "class": "ParseError"},
+      "rust": {"kind": "error", "phase": "Lex"},
+      "reason": "PHP's outer regex ends the echo at the first `}}`, inside the string, and Blade fails on what it built. The engine reports the echo as unclosed."
+    },
+    "resolve-snake-case-str-method": {
+      "php": {"kind": "error", "class": "MissingBladeFilterException"},
+      "rust": {"kind": "text", "text": "good"},
+      "reason": "PHP passes `after_last` to `Str`, which has no method of that name. The port also accepts a `Str` method's name in snake_case."
+    },
+    "str-after-last-snake-case": {
+      "php": {"kind": "error", "class": "MissingBladeFilterException"},
+      "rust": {"kind": "text", "text": "good"},
+      "reason": "PHP passes `after_last` to `Str`, which has no method of that name. The port also accepts a `Str` method's name in snake_case."
+    },
+    "str-reverse-is-builtin": {
+      "php": {"kind": "text", "text": "cb��"},
+      "rust": {"kind": "text", "text": "cbá"},
+      "reason": "PHP's `reverse` is `strrev`, which reverses bytes, and the echo shows a replacement character for each broken sequence. The port reverses code points."
+    },
+    "syntax-newlines": {
+      "php": {"kind": "error", "class": "Error"},
+      "rust": {"kind": "text", "text": "a-b"},
+      "reason": "PHP's outer regex has no `s` flag, so an echo that spans lines is never filtered; Blade then reads `slug` as a constant name. The port filters it."
+    },
+    "trailing-pipe": {
+      "php": {"kind": "error", "class": "ParseError"},
+      "rust": {"kind": "error", "phase": "Syntax"},
+      "reason": "PHP drops the empty piece after the last pipe, which leaves a call with no name; Blade then fails to parse it. The port rejects a pipe that no filter follows."
+    },
+    "value-contains-the-chain-text": {
+      "php": {"kind": "text", "text": "JOHN"},
+      "rust": {"kind": "text", "text": "| UPPER JOHN"},
+      "reason": "PHP removes the chain's text from the value wherever it occurs, including inside the string. The port keeps the value as it is written."
+    }
+  },
+  "filters": {
+    "reverse-emoji": {
+      "php": {"kind": "bytes", "bytes": "gJif8A=="},
+      "rust": {"kind": "text", "text": "😀"},
+      "reason": "PHP's `reverse` is `strrev`, which reverses bytes and corrupts text that is not ASCII. The port reverses code points."
+    },
+    "reverse-multibyte": {
+      "php": {"kind": "bytes", "bytes": "Y2Khww=="},
+      "rust": {"kind": "text", "text": "cbá"},
+      "reason": "PHP's `reverse` is `strrev`, which reverses bytes and corrupts text that is not ASCII. The port reverses code points."
+    }
+  },
+  "resolve": {
+    "resolve-base-call-static-macro": {
+      "php": {"kind": "text", "text": "hi!"},
+      "rust": {"kind": "error", "phase": "Render"},
+      "reason": "PHP's `__baseCallStatic` runs a macro without falling back to `Str`. The port has one resolution, `Filters::apply`, which does not know the name and reports a missing filter."
+    },
+    "resolve-base-call-static-missing": {
+      "php": {"kind": "error", "class": "BadMethodCallException"},
+      "rust": {"kind": "error", "phase": "Render"},
+      "reason": "PHP's `__baseCallStatic` throws `BadMethodCallException`. The port reports a missing filter: a render error that names it."
+    }
+  },
+  "str": {
+    "private-toStringOr": {
+      "php": {"kind": "error", "class": "BadMethodCallException"},
+      "rust": {"kind": "error", "phase": "Render"},
+      "reason": "PHP throws `BadMethodCallException`, because `Str::toStringOr` is private. The port reports a missing filter: a render error that names it."
+    }
+  }
+}

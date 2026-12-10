@@ -208,8 +208,12 @@ function fault(array $case, array $result): ?string
     $error = $result['error'] ?? $result['compile']['error'] ?? null;
     $actual = isset($error) ? (new ReflectionClass($error['class']))->getShortName() : null;
     if ($actual !== $expected) {
-        return "{$case['id']}: expected " . ($expected ?? 'no error') . ', got ' . ($actual ?? 'no error');
+        $got = isset($error) ? "{$actual} " . json_encode($error['message']) : 'no error';
+
+        return "{$case['id']}: expected " . ($expected ?? 'no error') . ', got ' . $got;
+    }
     $part = $case['throws_message'] ?? null;
+    if ($part !== null && ! str_contains($error['message'], $part)) {
         return "{$case['id']}: expected the message to contain " . json_encode($part) . ', got ' . json_encode($error['message']);
     }
 
@@ -262,7 +266,7 @@ try {
     $files = ['str-methods.json' => $encode(['generated_by' => ['kind' => 'design'] + $provenance, 'methods' => strMethods()])];
     $faults = [];
 
-    foreach (['filters' => 'callFilter', 'resolve' => 'callFilter', 'compile' => 'compileTemplate', 'echo' => 'echoTemplate'] as $group => $handler) {
+    foreach (['filters' => 'callFilter', 'resolve' => 'callFilter', 'str' => 'callFilter', 'compile' => 'compileTemplate', 'echo' => 'echoTemplate'] as $group => $handler) {
         $cases = json_decode((string) file_get_contents("$casesDir/$group.json"), true, flags: JSON_THROW_ON_ERROR);
         $defaults = $cases['defaults']['data'] ?? [];
         $rows = [];

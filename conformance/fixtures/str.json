@@ -1,0 +1,682 @@
+{
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.4.27",
+        "packages": {
+            "brick/math": "0.14.8",
+            "carbonphp/carbon-doctrine-types": "3.2.1",
+            "conedevelopment/blade-filters": "v1.2.0",
+            "dflydev/dot-access-data": "v3.0.3",
+            "doctrine/inflector": "2.1.1",
+            "doctrine/lexer": "3.0.3",
+            "dragonmantank/cron-expression": "v3.6.1",
+            "egulias/email-validator": "4.0.5",
+            "fruitcake/php-cors": "v1.4.0",
+            "graham-campbell/result-type": "v1.2.0",
+            "guzzlehttp/guzzle": "7.17.2",
+            "guzzlehttp/promises": "2.6.2",
+            "guzzlehttp/psr7": "2.13.7",
+            "guzzlehttp/uri-template": "v1.0.11",
+            "laravel/framework": "v12.75.0",
+            "laravel/prompts": "v0.3.28",
+            "laravel/serializable-closure": "v2.2.0",
+            "league/commonmark": "2.10.11",
+            "league/config": "v1.2.0",
+            "league/flysystem": "3.36.0",
+            "league/flysystem-local": "3.35.3",
+            "league/mime-type-detection": "1.17.0",
+            "league/uri": "7.10.1",
+            "league/uri-interfaces": "7.10.1",
+            "monolog/monolog": "3.13.0",
+            "nesbot/carbon": "3.15.2",
+            "nette/schema": "v1.4.0",
+            "nette/utils": "v4.1.6",
+            "nunomaduro/termwind": "v2.4.1",
+            "phpoption/phpoption": "1.10.0",
+            "psr/clock": "1.0.0",
+            "psr/container": "2.0.2",
+            "psr/event-dispatcher": "1.0.0",
+            "psr/http-client": "1.0.3",
+            "psr/http-factory": "1.1.0",
+            "psr/http-message": "2.0",
+            "psr/log": "3.0.2",
+            "psr/simple-cache": "3.0.0",
+            "ralouphie/getallheaders": "3.0.3",
+            "ramsey/collection": "2.1.1",
+            "ramsey/uuid": "4.10.0",
+            "symfony/clock": "v8.0.8",
+            "symfony/console": "v7.4.24",
+            "symfony/css-selector": "v8.0.9",
+            "symfony/deprecation-contracts": "v3.8.1",
+            "symfony/error-handler": "v7.4.22",
+            "symfony/event-dispatcher": "v8.0.15",
+            "symfony/event-dispatcher-contracts": "v3.8.1",
+            "symfony/finder": "v7.4.25",
+            "symfony/http-foundation": "v7.4.25",
+            "symfony/http-kernel": "v7.4.25",
+            "symfony/mailer": "v7.4.24",
+            "symfony/mime": "v7.4.24",
+            "symfony/polyfill-ctype": "v1.37.0",
+            "symfony/polyfill-intl-grapheme": "v1.44.1",
+            "symfony/polyfill-intl-idn": "v1.43.0",
+            "symfony/polyfill-intl-normalizer": "v1.43.0",
+            "symfony/polyfill-mbstring": "v1.44.1",
+            "symfony/polyfill-php80": "v1.43.0",
+            "symfony/polyfill-php83": "v1.44.1",
+            "symfony/polyfill-php84": "v1.43.0",
+            "symfony/polyfill-php85": "v1.44.0",
+            "symfony/polyfill-time": "v1.42.0",
+            "symfony/polyfill-uuid": "v1.43.0",
+            "symfony/process": "v7.4.24",
+            "symfony/routing": "v7.4.24",
+            "symfony/service-contracts": "v3.8.1",
+            "symfony/string": "v8.0.15",
+            "symfony/translation": "v8.0.14",
+            "symfony/translation-contracts": "v3.8.1",
+            "symfony/uid": "v7.4.21",
+            "symfony/var-dumper": "v7.4.24",
+            "tijsverkoyen/css-to-inline-styles": "v2.4.0",
+            "vlucas/phpdotenv": "v5.8.1",
+            "voku/portable-ascii": "2.1.1"
+        },
+        "timezone": "UTC",
+        "mbstring_encoding": "UTF-8",
+        "clock": "2026-12-04 10:00:00 UTC"
+    },
+    "group": "str",
+    "cases": [
+        {
+            "id": "after",
+            "type": "string",
+            "text": "b"
+        },
+        {
+            "id": "afterLast",
+            "type": "string",
+            "text": "c"
+        },
+        {
+            "id": "apa",
+            "type": "string",
+            "text": "A B"
+        },
+        {
+            "id": "ascii",
+            "type": "string",
+            "text": "ae"
+        },
+        {
+            "id": "before",
+            "type": "string",
+            "text": "a"
+        },
+        {
+            "id": "beforeLast",
+            "type": "string",
+            "text": "a.b"
+        },
+        {
+            "id": "between",
+            "type": "string",
+            "text": "b"
+        },
+        {
+            "id": "betweenFirst",
+            "type": "string",
+            "text": "a"
+        },
+        {
+            "id": "camel",
+            "type": "string",
+            "text": "aB"
+        },
+        {
+            "id": "charAt",
+            "type": "string",
+            "text": "b"
+        },
+        {
+            "id": "chopEnd",
+            "type": "string",
+            "text": "ab"
+        },
+        {
+            "id": "chopStart",
+            "type": "string",
+            "text": "bc"
+        },
+        {
+            "id": "contains",
+            "type": "bool",
+            "value": true
+        },
+        {
+            "id": "containsAll",
+            "type": "bool",
+            "value": true
+        },
+        {
+            "id": "convertCase",
+            "type": "string",
+            "text": "abc"
+        },
+        {
+            "id": "doesntContain",
+            "type": "bool",
+            "value": true
+        },
+        {
+            "id": "doesntEndWith",
+            "type": "bool",
+            "value": true
+        },
+        {
+            "id": "doesntStartWith",
+            "type": "bool",
+            "value": true
+        },
+        {
+            "id": "endsWith",
+            "type": "bool",
+            "value": true
+        },
+        {
+            "id": "excerpt",
+            "type": "string",
+            "text": "This is a long sentence"
+        },
+        {
+            "id": "finish",
+            "type": "string",
+            "text": "ab/"
+        },
+        {
+            "id": "fromBase64",
+            "type": "string",
+            "text": "ab"
+        },
+        {
+            "id": "headline",
+            "type": "string",
+            "text": "A B C"
+        },
+        {
+            "id": "initials",
+            "type": "string",
+            "text": "jd"
+        },
+        {
+            "id": "inlineMarkdown",
+            "type": "string",
+            "text": "<strong>a</strong>\n"
+        },
+        {
+            "id": "isAscii",
+            "type": "bool",
+            "value": true
+        },
+        {
+            "id": "kebab",
+            "type": "string",
+            "text": "a-b"
+        },
+        {
+            "id": "lcfirst",
+            "type": "string",
+            "text": "ab"
+        },
+        {
+            "id": "length",
+            "type": "int",
+            "value": 3
+        },
+        {
+            "id": "limit",
+            "type": "string",
+            "text": "abc..."
+        },
+        {
+            "id": "lower",
+            "type": "string",
+            "text": "ab"
+        },
+        {
+            "id": "ltrim",
+            "type": "string",
+            "text": "a"
+        },
+        {
+            "id": "mask",
+            "type": "string",
+            "text": "123*******"
+        },
+        {
+            "id": "markdown",
+            "type": "string",
+            "text": "<p><strong>a</strong></p>\n"
+        },
+        {
+            "id": "numbers",
+            "type": "string",
+            "text": "12"
+        },
+        {
+            "id": "padBoth",
+            "type": "string",
+            "text": "  a  "
+        },
+        {
+            "id": "padLeft",
+            "type": "string",
+            "text": "  a"
+        },
+        {
+            "id": "padRight",
+            "type": "string",
+            "text": "a  "
+        },
+        {
+            "id": "pascal",
+            "type": "string",
+            "text": "AB"
+        },
+        {
+            "id": "plural",
+            "type": "string",
+            "text": "apples"
+        },
+        {
+            "id": "pluralPascal",
+            "type": "string",
+            "text": "apples"
+        },
+        {
+            "id": "pluralStudly",
+            "type": "string",
+            "text": "apples"
+        },
+        {
+            "id": "position",
+            "type": "int",
+            "value": 1
+        },
+        {
+            "id": "repeat",
+            "type": "string",
+            "text": "aaa"
+        },
+        {
+            "id": "reverse",
+            "type": "string",
+            "text": "cba"
+        },
+        {
+            "id": "rtrim",
+            "type": "string",
+            "text": "a"
+        },
+        {
+            "id": "singular",
+            "type": "string",
+            "text": "apple"
+        },
+        {
+            "id": "slug",
+            "type": "string",
+            "text": "a-b"
+        },
+        {
+            "id": "snake",
+            "type": "string",
+            "text": "a_b"
+        },
+        {
+            "id": "squish",
+            "type": "string",
+            "text": "a b"
+        },
+        {
+            "id": "start",
+            "type": "string",
+            "text": "ab"
+        },
+        {
+            "id": "startsWith",
+            "type": "bool",
+            "value": true
+        },
+        {
+            "id": "studly",
+            "type": "string",
+            "text": "AB"
+        },
+        {
+            "id": "substr",
+            "type": "string",
+            "text": "bc"
+        },
+        {
+            "id": "substrCount",
+            "type": "int",
+            "value": 2
+        },
+        {
+            "id": "substrReplace",
+            "type": "string",
+            "text": "aX"
+        },
+        {
+            "id": "take",
+            "type": "string",
+            "text": "abc"
+        },
+        {
+            "id": "title",
+            "type": "string",
+            "text": "A B"
+        },
+        {
+            "id": "toBase64",
+            "type": "string",
+            "text": "YWI="
+        },
+        {
+            "id": "transliterate",
+            "type": "string",
+            "text": "ae"
+        },
+        {
+            "id": "trim",
+            "type": "string",
+            "text": "a"
+        },
+        {
+            "id": "ucfirst",
+            "type": "string",
+            "text": "Ab"
+        },
+        {
+            "id": "ucsplit",
+            "type": "array",
+            "value": [
+                "laravel",
+                "Ui"
+            ]
+        },
+        {
+            "id": "ucwords",
+            "type": "string",
+            "text": "A B"
+        },
+        {
+            "id": "unwrap",
+            "type": "string",
+            "text": "a"
+        },
+        {
+            "id": "upper",
+            "type": "string",
+            "text": "AB"
+        },
+        {
+            "id": "wordCount",
+            "type": "int",
+            "value": 2
+        },
+        {
+            "id": "wordWrap",
+            "type": "string",
+            "text": "aaaa\nbb"
+        },
+        {
+            "id": "words",
+            "type": "string",
+            "text": "a b..."
+        },
+        {
+            "id": "wrap",
+            "type": "string",
+            "text": "(a)"
+        },
+        {
+            "id": "deduplicate",
+            "type": "string",
+            "text": "a<<>>b"
+        },
+        {
+            "id": "deduplicate-value-first",
+            "type": "string",
+            "text": "abc"
+        },
+        {
+            "id": "is",
+            "type": "bool",
+            "value": true
+        },
+        {
+            "id": "is-value-is-not-the-pattern",
+            "type": "bool",
+            "value": false
+        },
+        {
+            "id": "isMatch",
+            "type": "bool",
+            "value": true
+        },
+        {
+            "id": "match",
+            "type": "string",
+            "text": "b"
+        },
+        {
+            "id": "matchAll",
+            "type": "Illuminate\\Support\\Collection",
+            "value": [
+                "b",
+                "b"
+            ]
+        },
+        {
+            "id": "remove",
+            "type": "string",
+            "text": "ac"
+        },
+        {
+            "id": "replace",
+            "type": "string",
+            "text": "aXc"
+        },
+        {
+            "id": "replace-value-is-the-search",
+            "type": "string",
+            "text": "X"
+        },
+        {
+            "id": "replaceArray",
+            "type": "string",
+            "text": "X-Y"
+        },
+        {
+            "id": "replaceEnd",
+            "type": "string",
+            "text": "abX"
+        },
+        {
+            "id": "replaceFirst",
+            "type": "string",
+            "text": "aXcb"
+        },
+        {
+            "id": "replaceLast",
+            "type": "string",
+            "text": "abcX"
+        },
+        {
+            "id": "replaceMatches",
+            "type": "string",
+            "text": "aXc"
+        },
+        {
+            "id": "replaceStart",
+            "type": "string",
+            "text": "Xbc"
+        },
+        {
+            "id": "swap",
+            "type": "string",
+            "text": "Xbc"
+        },
+        {
+            "id": "isJson",
+            "type": "bool",
+            "value": true
+        },
+        {
+            "id": "isUlid",
+            "type": "bool",
+            "value": false
+        },
+        {
+            "id": "isUrl",
+            "type": "bool",
+            "value": true
+        },
+        {
+            "id": "isUuid",
+            "type": "bool",
+            "value": true
+        },
+        {
+            "id": "upper-int",
+            "type": "string",
+            "text": "123"
+        },
+        {
+            "id": "upper-float",
+            "type": "string",
+            "text": "17.99"
+        },
+        {
+            "id": "upper-null",
+            "type": "string",
+            "text": ""
+        },
+        {
+            "id": "upper-bool-true",
+            "type": "string",
+            "text": "1"
+        },
+        {
+            "id": "upper-bool-false",
+            "type": "string",
+            "text": ""
+        },
+        {
+            "id": "upper-list",
+            "error": {
+                "class": "TypeError",
+                "message": "mb_strtoupper(): Argument #1 ($string) must be of type string, array given"
+            }
+        },
+        {
+            "id": "length-int",
+            "type": "int",
+            "value": 3
+        },
+        {
+            "id": "length-null",
+            "type": "int",
+            "value": 0
+        },
+        {
+            "id": "plural-one",
+            "type": "string",
+            "text": "apple"
+        },
+        {
+            "id": "plural-zero",
+            "type": "string",
+            "text": "apples"
+        },
+        {
+            "id": "plural-countable",
+            "type": "string",
+            "text": "apples"
+        },
+        {
+            "id": "plural-prepend-count",
+            "type": "string",
+            "text": "2 apples"
+        },
+        {
+            "id": "isJson-int",
+            "type": "bool",
+            "value": false
+        },
+        {
+            "id": "isJson-null",
+            "type": "bool",
+            "value": false
+        },
+        {
+            "id": "deduplicate-int",
+            "type": "string",
+            "text": "123"
+        },
+        {
+            "id": "repeat-float-times",
+            "type": "string",
+            "text": "a"
+        },
+        {
+            "id": "repeat-null-value",
+            "error": {
+                "class": "TypeError",
+                "message": "Illuminate\\Support\\Str::repeat(): Argument #1 ($string) must be of type string, null given"
+            }
+        },
+        {
+            "id": "take-float-limit",
+            "type": "string",
+            "text": "abc"
+        },
+        {
+            "id": "take-null-limit",
+            "error": {
+                "class": "TypeError",
+                "message": "Illuminate\\Support\\Str::take(): Argument #2 ($limit) must be of type int, null given"
+            }
+        },
+        {
+            "id": "deduplicate-null",
+            "error": {
+                "class": "TypeError",
+                "message": "Illuminate\\Support\\Str::deduplicate(): Argument #1 ($string) must be of type string, null given"
+            }
+        },
+        {
+            "id": "reverse-null",
+            "type": "string",
+            "text": ""
+        },
+        {
+            "id": "repeat-numeric-string-times",
+            "type": "string",
+            "text": "aaa"
+        },
+        {
+            "id": "repeat-word-times",
+            "error": {
+                "class": "TypeError",
+                "message": "Illuminate\\Support\\Str::repeat(): Argument #2 ($times) must be of type int, string given"
+            }
+        },
+        {
+            "id": "private-toStringOr",
+            "error": {
+                "class": "BadMethodCallException",
+                "message": "Method Illuminate\\Support\\Str::toStringOr does not exist."
+            }
+        }
+    ]
+}
