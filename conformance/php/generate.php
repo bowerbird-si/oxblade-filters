@@ -136,7 +136,10 @@ function thrown(Throwable $error): array
         $wrapped ??= $error::class;
         $error = $error->getPrevious();
     }
-    $message = preg_replace('/ in \\S+\\.php\\(\\d+\\) : /', ' in ', $error->getMessage()) ?? $error->getMessage();
+    // Paths of this run's files differ between machines; the messages are the same without them.
+    $message = preg_replace('#/\*\*PATH \S+#', '/**PATH <view>', $error->getMessage()) ?? $error->getMessage();
+    $message = preg_replace('#/tmp/oxblade-filters-[0-9a-f]+/\S*#', '<view>', $message) ?? $message;
+    $message = preg_replace('/ in \\S+\\.php\\(\\d+\\) : /', ' in ', $message) ?? $message;
     $message = preg_replace('/ passed in .+? on line \\d+ and /', ' passed and ', $message) ?? $message;
 
     return ['error' => array_filter([
@@ -151,7 +154,8 @@ function callFilter(array $case): array
 {
     return isolated($case, static function () use ($case): array {
         try {
-            $value = BladeFilters::{ $case['call']}(...array_values($case['args'] ?? []));
+            $target = ($case['instance'] ?? false) ? new BladeFilters : BladeFilters::class;
+            $value = $target::{ $case['call']}(...array_values($case['args'] ?? []));
         } catch (Throwable $error) {
             return thrown($error);
         }
@@ -175,21 +179,20 @@ function echoTemplate(array $case, array $defaults, string $compiled): array
 {
     $app = application($compiled);
     $data = array_map(fixtureValue(...), array_replace($defaults, $case['data'] ?? []));
-    $out = [];
     try {
-        $out['compiled'] = text($app->make('blade.compiler')->compileString($case['template']));
+        $app->make('blade.compiler')->compileString($case['template']);
     } catch (Throwable $error) {
-        return $out + ['compile' => thrown($error)];
+        return ['compile' => thrown($error)];
     }
     if (($case['render'] ?? true) === false) {
-        return $out;
+        return [];
     }
 
     // A view file renders the way an application's view does: through the compiler engine and the error handler.
     $path = $compiled . '/' . preg_replace('/[^a-z0-9-]/', '-', $case['id']) . '.blade.php';
     file_put_contents($path, $case['template']);
 
-    return $out + isolated($case, static function () use ($data, $path): array {
+    return isolated($case, static function () use ($data, $path): array {
         try {
             return text(View::file($path, $data)->render());
         } catch (Throwable $error) {
@@ -198,18 +201,38 @@ function echoTemplate(array $case, array $defaults, string $compiled): array
     });
 }
 
-/** Fails unless the result is the error the case names, or none when it names none. */
-function expect(array $case, array $result): void
+/** Returns null, or what is wrong when the result is not the error the case names, or none when it names none. */
+function fault(array $case, array $result): ?string
 {
     $expected = $case['throws'] ?? null;
-    $actual = isset($result['error'])
-        ? (new ReflectionClass($result['error']['class']))->getShortName()
-        : (isset($result['compile']['error']) ? (new ReflectionClass($result['compile']['error']['class']))->getShortName() : null);
+    $error = $result['error'] ?? $result['compile']['error'] ?? null;
+    $actual = isset($error) ? (new ReflectionClass($error['class']))->getShortName() : null;
     if ($actual !== $expected) {
-        throw new RuntimeException(
-            "{$case['id']}: expected " . ($expected ?? 'no error') . ', got ' . ($actual ?? 'no error'),
-        );
+        return "{$case['id']}: expected " . ($expected ?? 'no error') . ', got ' . ($actual ?? 'no error');
+    $part = $case['throws_message'] ?? null;
+        return "{$case['id']}: expected the message to contain " . json_encode($part) . ', got ' . json_encode($error['message']);
     }
+
+    return null;
+}
+
+/** The static methods of `Str` at the pinned release, with their parameters: a design vector, not a case. */
+function strMethods(): array
+{
+    $methods = [];
+    foreach ((new ReflectionClass(Str::class))->getMethods(ReflectionMethod::IS_STATIC) as $method) {
+        $methods[] = [
+            'name' => $method->getName(),
+            'parameters' => array_map(static fn (ReflectionParameter $parameter) => [
+                'name' => $parameter->getName(),
+                'type' => $parameter->getType() ? (string) $parameter->getType() : '',
+                'optional' => $parameter->isOptional(),
+            ], $method->getParameters()),
+        ];
+    }
+    usort($methods, static fn (array $a, array $b) => strcmp($a['name'], $b['name']));
+
+    return $methods;
 }
 
 $casesDir = dirname(__DIR__) . '/cases';
@@ -227,31 +250,38 @@ try {
     // One application gives the direct calls Laravel's error handler.
     application($compiled);
 
+    $provenance = [
+        'generator' => 'conformance/php/generate.php',
+        'php' => PHP_VERSION,
+        'packages' => $versions,
+        'timezone' => date_default_timezone_get(),
+        'mbstring_encoding' => mb_internal_encoding(),
+        'clock' => '2026-12-04 10:00:00 UTC',
+    ];
+    $encode = static fn (array $value): string => json_encode($value, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) . "\n";
+    $files = ['str-methods.json' => $encode(['generated_by' => ['kind' => 'design'] + $provenance, 'methods' => strMethods()])];
+    $faults = [];
+
     foreach (['filters' => 'callFilter', 'resolve' => 'callFilter', 'compile' => 'compileTemplate', 'echo' => 'echoTemplate'] as $group => $handler) {
         $cases = json_decode((string) file_get_contents("$casesDir/$group.json"), true, flags: JSON_THROW_ON_ERROR);
         $defaults = $cases['defaults']['data'] ?? [];
         $rows = [];
         foreach ($cases['cases'] as $case) {
             $result = $handler($case, $defaults, $compiled);
-            expect($case, $result);
+            $faults[] = fault($case, $result);
             $rows[] = ['id' => $case['id']] + $result;
         }
-        $fixture = [
-            'generated_by' => [
-                'generator' => 'conformance/php/generate.php',
-                'php' => PHP_VERSION,
-                'packages' => $versions,
-                'timezone' => date_default_timezone_get(),
-                'mbstring_encoding' => 'UTF-8',
-                'clock' => '2026-12-04 10:00:00 UTC',
-            ],
-            'group' => $group,
-            'cases' => $rows,
-        ];
-        file_put_contents(
-            "$outDir/$group.json",
-            json_encode($fixture, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n",
-        );
+        $files["$group.json"] = $encode(['generated_by' => $provenance, 'group' => $group, 'cases' => $rows]);
+    }
+
+    // A case that does not end the way it names leaves every fixture as it was.
+    $faults = array_filter($faults);
+    if ($faults !== []) {
+        fwrite(STDERR, implode("\n", $faults) . "\n");
+        exit(1);
+    }
+    foreach ($files as $file => $json) {
+        file_put_contents("$outDir/$file", $json);
     }
 } catch (Throwable $error) {
     // Laravel's error handler reports to the application log; here the message goes to the terminal.

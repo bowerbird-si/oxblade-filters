@@ -1,5 +1,10 @@
-//! Rust port of conedevelopment/blade-filters: pipe filters inside Blade echoes, such as {{ name | upper }},
+//! Rust port of conedevelopment/blade-filters: pipe filters inside Blade echoes, such as `{{ name | upper }}`,
 //! with built-in and custom filters, for oxblade.
+//!
+//! A regular echo may carry a chain of filters after its value: `{{ ' john ' | trim | ucfirst }}` prints
+//! `John`. The chain is read at compile time and lowered to calls of two helpers, which run the filters at
+//! render time. A filter name resolves to one of the seven built-ins, to a custom filter registered on
+//! [`Filters`], or to a `Str` method the engine provides, in that order.
 //!
 //! Upstream: <https://github.com/conedevelopment/blade-filters>
 
@@ -9,13 +14,26 @@
 pub mod error;
 pub mod pipe;
 
-pub use error::{Error, Result};
+#[cfg(feature = "blade")]
+pub mod blade;
+#[cfg(feature = "blade")]
+pub mod filters;
+#[cfg(feature = "blade")]
+pub mod php;
+#[cfg(feature = "blade")]
+pub mod registry;
 
-/// The version of this crate.
-///
-/// ```
-/// assert!(!oxblade_filters::version().is_empty());
-/// ```
-pub fn version() -> &'static str {
-    env!("CARGO_PKG_VERSION")
-}
+#[cfg(feature = "blade")]
+pub use registry::Filters;
+#[cfg(feature = "laravel")]
+pub mod laravel;
+
+pub use error::{Error, Result};
+pub use pipe::rewrite;
+
+#[cfg(feature = "blade")]
+mod dates;
+#[cfg(feature = "blade")]
+mod str_filters;
+#[cfg(feature = "blade")]
+mod value;

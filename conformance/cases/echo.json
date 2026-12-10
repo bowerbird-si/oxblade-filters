@@ -214,7 +214,7 @@
     { "id": "value-pipe-arrives-in-data", "template": "{{ $pipe_text | trim }}", "rust": "{{ pipe_text | trim }}", "data": {"pipe_text": " a|b "} },
     { "id": "arg-labeled", "template": "{{ 'abcdef' | substr:start:0 }}", "rust": "{{ 'abcdef' | substr:start:0 }}", "throws": "Error" },
     { "id": "closure-then-filter", "template": "{{ |x| x + 1 | upper }}", "rust": "{{ |x| x + 1 | upper }}", "throws": "ParseError" },
-    { "id": "closure-arguments", "template": "{{ items.filter(|row| row.on).len() | upper }}", "rust": "{{ items.filter(|row| row.on).len() | upper }}", "throws": "ParseError" },
+    { "id": "closure-arguments", "template": "{{ items.filter(|row| row.on).len() | upper }}", "rust": "{{ items.filter(|row| row.on).len() | upper }}", "data": {"items": [{"on": true}, {"on": true}]}, "throws": "ParseError" },
     { "id": "or-or-logical", "template": "{{ $a || $b }}", "rust": "{{ a || b | upper }}", "data": {"a": false, "b": true}, "throws": "Error" },
     { "id": "context-component-attribute", "template": "<x-alert title=\"{{ 'a b' | slug }}\" />", "throws": "Error" },
     { "id": "context-component-bound-attribute", "template": "<x-alert :title=\"'a b' | slug\" />", "throws": "Error" }
