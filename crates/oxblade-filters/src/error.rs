@@ -22,6 +22,9 @@ pub enum Error {
         /// Byte offset in the echo's source.
         offset: usize,
     },
+    /// A value cannot be read the way a filter needs, outside any filter. Inside one it is
+    /// [`Error::Argument`], which names the filter.
+    Conversion(String),
     /// A value or argument has a type the filter cannot use.
     Argument {
         /// The filter that was running.
@@ -38,7 +41,7 @@ impl fmt::Display for Error {
             Self::ReservedFilter(name) => {
                 write!(out, "filter `{name}` is built in and cannot be replaced")
             }
-            Self::Syntax { message, .. } => out.write_str(message),
+            Self::Syntax { message, .. } | Self::Conversion(message) => out.write_str(message),
             Self::Argument { filter, message } => write!(out, "filter `{filter}`: {message}"),
         }
     }

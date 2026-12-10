@@ -6,11 +6,11 @@
 use crate::error::{Error, Result};
 
 /// The helper that runs every filter but the last: `pipe(value, "name", arguments…)`.
-const PIPE: &str = "oxblade_filters::pipe";
+pub(crate) const PIPE: &str = "oxblade_filters::pipe";
 
 /// The helper that runs the last filter of a chain and echoes its result the way PHP does:
 /// `echo(value, "name", arguments…)`.
-const ECHO: &str = "oxblade_filters::echo";
+pub(crate) const ECHO: &str = "oxblade_filters::echo";
 
 /// Rewrites a pipe chain in an echo's source into nested calls of the crate's `pipe` helper inside one `echo`
 /// helper call, innermost filter first.
@@ -21,6 +21,7 @@ const ECHO: &str = "oxblade_filters::echo";
 /// `None`: `||`, a closure's parameters, and pipes inside strings, comments and brackets are not filters.
 /// Source the engine rejects keeps its own diagnostics: a source with no pipe before the trouble is returned
 /// as it is, and trouble after a pipe is copied into the rewritten echo, where the engine reports it.
+/// Invalid pipe syntax is an error at its offset in the echo.
 ///
 /// ```
 /// use oxblade_filters::pipe::rewrite;
@@ -31,8 +32,20 @@ const ECHO: &str = "oxblade_filters::echo";
 /// );
 /// assert_eq!(rewrite("items.filter(|row| row.on).len()").unwrap(), None);
 /// assert_eq!(rewrite("'a' | | upper").unwrap_err().to_string(), "a filter name is expected after `|`");
+/// assert_eq!(rewrite("| upper").unwrap_err().to_string(), "a value is expected before `|`");
 /// ```
 pub fn rewrite(source: &str) -> Result<Option<String>> {
+    // A filter with no value before it. A closure starts with a bar too, but another bar closes its parameters.
+    let skipped = source.len() - source.trim_start().len();
+    if source[skipped..].starts_with('|') {
+        let rest = &source[skipped + 1..];
+        if Lexer::new(rest).parameters().is_none() && filter(rest, skipped + 1).is_ok() {
+            return Err(Error::Syntax {
+                message: "a value is expected before `|`".to_owned(),
+                offset: skipped,
+            });
+        }
+    }
     let Some(pipes) = pipes(source) else {
         return Ok(None);
     };
@@ -82,7 +95,8 @@ fn filter(segment: &str, base: usize) -> Result<(&str, String)> {
         offset: base + offset_in(segment, rest),
     })?;
     let rest = &rest[skipped..];
-    if rest.is_empty() {
+    // A line comment may end the filter, as it may end the value: the line break that ends it follows.
+    if rest.is_empty() || (rest.starts_with(['\n', '\r']) && rest.trim().is_empty()) {
         return Ok((name, String::new()));
     }
     let offset = base + offset_in(segment, rest);
@@ -295,6 +309,8 @@ impl<'a> Lexer<'a> {
         None
     }
 
+    /// Reads a word: an identifier, a raw identifier or a number. A non-ASCII character that starts no
+    /// word, such as a no-break space, is one token, after which an expression is expected.
     fn word(&mut self) {
         let start = self.at;
         if self.source[start..].starts_with("r#") {
@@ -304,6 +320,11 @@ impl<'a> Lexer<'a> {
             && (ch == '_' || ch.is_alphanumeric())
         {
             self.at += ch.len_utf8();
+        }
+        if self.at == start {
+            self.at += self.source[start..].chars().next().map_or(0, char::len_utf8);
+            self.complete = false;
+            return;
         }
         // After these keywords an expression follows, and a `|` there starts a closure.
         self.complete = !matches!(

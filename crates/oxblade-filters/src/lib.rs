@@ -20,16 +20,19 @@ pub mod blade;
 pub mod filters;
 #[cfg(feature = "blade")]
 pub mod php;
-#[cfg(feature = "blade")]
-pub mod registry;
 
-#[cfg(feature = "blade")]
-pub use registry::Filters;
 #[cfg(feature = "laravel")]
-pub mod laravel;
+pub use laravel::FiltersServiceProvider;
+#[cfg(feature = "blade")]
+pub use registry::{CustomFilter, Filters};
 
 pub use error::{Error, Result};
 pub use pipe::rewrite;
+
+#[cfg(feature = "laravel")]
+mod laravel;
+#[cfg(feature = "blade")]
+mod registry;
 
 #[cfg(feature = "blade")]
 mod dates;

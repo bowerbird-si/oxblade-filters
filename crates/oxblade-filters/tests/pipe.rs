@@ -113,6 +113,12 @@ fn a_line_comment_keeps_the_line_break_that_ends_it() {
         lowering("x | f \n | g"),
         format!("{ECHO}({PIPE}((x), \"f\"), \"g\")")
     );
+    // A line comment may end a filter too, as it may end the value.
+    assert_eq!(
+        lowering("x | f // note\n | g"),
+        format!("{ECHO}({PIPE}((x), \"f\"), \"g\")")
+    );
+    assert_eq!(lowering("x | f // note\n : 1"), format!("{ECHO}((x), \"f\", 1)"));
 }
 
 #[test]
@@ -125,8 +131,9 @@ fn logical_or_closures_and_patterns_are_not_pipes() {
         "|x| x + 1",
         "|| 1",
         "| | 1",
-        "| upper",
-        " | upper",
+        "|_| 1",
+        "| 'a'",
+        "| f:'a' | g",
         "items.filter(|row| row.on).len()",
         "items.filter(|row| row.a || row.b).len()",
         "items.map(|x| x.name).len()",
@@ -214,6 +221,19 @@ fn strings_comments_and_raw_identifiers_are_read_as_the_engine_reads_them() {
     assert_eq!(lowering("return | upper"), format!("{ECHO}((return), \"upper\")"));
 }
 
+/// A non-ASCII character that starts no word, such as a no-break space, is one token. The parser used to
+/// stop on it, so the echo never finished compiling; fuzzing found it.
+#[test]
+fn a_non_ascii_character_that_starts_no_word_is_one_token() {
+    // A no-break space is no blank here, and no part of a name.
+    syntax("'a' | \u{a0}upper", "a filter name is expected after `|`", 6);
+    syntax("'a' | \u{1f600}", "a filter name is expected after `|`", 6);
+    unchanged("\u{a0}");
+    for (source, value) in [("a \u{2192} b | upper", "a \u{2192} b"), ("café | upper", "café")] {
+        assert_eq!(lowering(source), format!("{ECHO}(({value}), \"upper\")"));
+    }
+}
+
 #[test]
 fn a_source_without_a_pipe_is_unchanged() {
     for source in ["", "   ", "name", "a + b", "items.len()", "'|'"] {
@@ -261,6 +281,11 @@ fn trouble_after_a_pipe_is_copied_for_the_engine_to_report() {
 #[test]
 fn reports_what_is_wrong_and_where() {
     syntax("name |", "a filter name is expected after `|`", 6);
+    syntax("| upper", "a value is expected before `|`", 0);
+    syntax(" | upper", "a value is expected before `|`", 1);
+    // A chain that starts with its pipe reads as a closure's parameters, so the engine rejects it.
+    unchanged("|upper | trim:'a'");
+    syntax("| f:'a'", "a value is expected before `|`", 0);
     syntax("name | ", "a filter name is expected after `|`", 7);
     syntax("name | | upper", "a filter name is expected after `|`", 7);
     syntax("name | 'upper'", "a filter name is expected after `|`", 7);
@@ -294,4 +319,39 @@ fn reports_what_is_wrong_and_where() {
         lowering("name | f:helper(x:1)"),
         format!("{ECHO}((name), \"f\", helper(x:1))"),
     );
+}
+
+#[test]
+fn a_pipe_inside_brackets_is_left_to_the_engine() {
+    assert_eq!(
+        lowering("helper(a | b) | f"),
+        format!("{ECHO}((helper(a | b)), \"f\")")
+    );
+}
+
+#[test]
+fn the_lowering_adds_a_fixed_amount_per_filter() {
+    let length = |count: usize| {
+        rewrite(&format!("v{}", " | f".repeat(count)))
+            .unwrap()
+            .unwrap()
+            .len()
+    };
+    let added = format!("{PIPE}(").len() + ", \"f\")".len();
+    assert_eq!(length(5) - length(3), length(3) - length(1));
+    assert_eq!(length(5) - length(3), 2 * added);
+}
+
+#[test]
+fn a_filter_name_is_an_ascii_word_that_does_not_start_with_a_digit() {
+    for name in ["f", "upper", "afterLast", "after_last", "x2", "_p"] {
+        assert_eq!(
+            lowering(&format!("v | {name}")),
+            format!("{ECHO}((v), \"{name}\")")
+        );
+    }
+    // A quote, a backslash or a space cannot be part of a name, so a name cannot carry code.
+    for name in ["2x", "na me", "na-me", "na.me", "é", "na\"me", "f\\", "f)", "f{"] {
+        assert!(rewrite(&format!("v | {name}")).is_err(), "{name:?}");
+    }
 }
