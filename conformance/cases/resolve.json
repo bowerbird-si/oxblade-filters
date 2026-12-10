@@ -17,6 +17,7 @@
     { "id": "resolve-base-call-static-missing", "call": "__baseCallStatic", "args": ["nope", ["hi"]], "throws": "BadMethodCallException" },
     { "id": "resolve-call-instance", "macros": ["blade-exclaim"], "call": "exclaim", "args": ["hi"], "instance": true },
     { "id": "resolve-call-instance-missing", "call": "nope", "args": ["hi"], "instance": true, "throws": "MissingBladeFilterException" },
-    { "id": "resolve-call-instance-builtin", "call": "currency", "args": ["1", "X"], "instance": true }
+    { "id": "resolve-call-instance-builtin", "call": "currency", "args": ["1", "X"], "instance": true },
+    { "id": "resolve-call-instance-str-method", "call": "slug", "args": ["a b"], "instance": true }
   ]
 }

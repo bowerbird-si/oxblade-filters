@@ -221,9 +221,9 @@
     { "id": "filter-name-is-zero", "template": "{{ 'a' | 0 }}", "rust": "{{ 'a' | 0 }}", "throws": "TypeError" },
     { "id": "macro-has-macro-filter", "template": "{{ 'upper' | hasMacro }}", "rust": "{{ 'upper' | hasMacro }}" },
     { "id": "macro-has-macro-filter-defined", "template": "{{ 'exclaim' | hasMacro }}", "rust": "{{ 'exclaim' | hasMacro }}", "macros": ["blade-exclaim"] },
-    { "id": "macro-flush-from-template", "template": "{{ 'exclaim' | hasMacro }}|{{ 'x' | flushMacros }}|{{ 'exclaim' | hasMacro }}", "macros": ["blade-exclaim"] },
-    { "id": "macro-macro-from-template", "template": "{{ 'x' | macro }}", "throws": "ArgumentCountError" },
-    { "id": "macro-mixin-from-template", "template": "{{ 'x' | mixin }}", "throws": "ReflectionException" },
+    { "id": "macro-flush-from-template", "template": "{{ 'exclaim' | hasMacro }}|{{ 'x' | flushMacros }}|{{ 'exclaim' | hasMacro }}", "rust": "{{ 'exclaim' | hasMacro }}|{{ 'x' | flushMacros }}|{{ 'exclaim' | hasMacro }}", "macros": ["blade-exclaim"] },
+    { "id": "macro-macro-from-template", "template": "{{ 'x' | macro }}", "rust": "{{ 'x' | macro }}", "throws": "ArgumentCountError" },
+    { "id": "macro-mixin-from-template", "template": "{{ 'x' | mixin }}", "rust": "{{ 'x' | mixin }}", "throws": "ReflectionException" },
     { "id": "str-is-json-integer", "template": "{{ 123 | isJson }}", "rust": "{{ 123 | isJson }}" },
     { "id": "str-is-json-string", "template": "{{ '123' | isJson }}", "rust": "{{ '123' | isJson }}" },
     { "id": "str-is-pattern-first", "template": "{{ 'foo*' | is:'foobar' }}", "rust": "{{ 'foo*' | is:'foobar' }}" },
@@ -248,6 +248,9 @@
     { "id": "str-is-value-is-not-the-pattern", "template": "{{ 'foobar' | is:'foo*' }}", "rust": "{{ 'foobar' | is:'foo*' }}" },
     { "id": "str-match-value-is-not-a-pattern", "template": "{{ 'abc' | match:'/a(b)/' }}", "rust": "{{ 'abc' | match:'/a(b)/' }}", "throws": "ErrorException" },
     { "id": "str-match-value-is-the-pattern", "template": "{{ '/a(b)/' | match:'abc' }}", "rust": "{{ '/a(b)/' | match:'abc' }}" },
-    { "id": "str-remove-value-is-the-search", "template": "{{ 'abc' | remove:'b' }}", "rust": "{{ 'abc' | remove:'b' }}" }
+    { "id": "str-remove-value-is-the-search", "template": "{{ 'abc' | remove:'b' }}", "rust": "{{ 'abc' | remove:'b' }}" },
+    { "id": "str-from-base64-binary", "template": "{{ '/w==' | fromBase64 }}", "rust": "{{ '/w==' | fromBase64 }}" },
+    { "id": "macro-has-macro-str-macro", "template": "{{ 'shout' | hasMacro }}", "rust": "{{ 'shout' | hasMacro }}", "macros": ["str-shout"] },
+    { "id": "value-hostile-text-in-data", "template": "{{ $hostile | trim }}", "rust": "{{ hostile | trim }}", "data": {"hostile": " a|b{{ x }}<b>&\u0000 "} }
   ]
 }

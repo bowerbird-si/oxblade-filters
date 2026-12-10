@@ -186,6 +186,11 @@
             "id": "resolve-call-instance-builtin",
             "type": "string",
             "text": "X 1"
+        },
+        {
+            "id": "resolve-call-instance-str-method",
+            "type": "string",
+            "text": "a-b"
         }
     ]
 }

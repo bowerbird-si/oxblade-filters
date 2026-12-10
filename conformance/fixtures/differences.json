@@ -118,7 +118,7 @@
     "transform-trailing-pipe": {
       "php": {"kind": "count", "count": 0},
       "rust": {"kind": "error", "phase": "Syntax"},
-      "reason": "PHP drops the empty piece after the last pipe, which leaves a call with no name that Blade cannot parse. The port rejects a pipe that no filter follows."
+      "reason": "PHP finds no filter in the chain, because it drops the empty piece after the pipe, and leaves the echo as it is. The port rejects a pipe that no filter follows."
     },
     "transform-verbatim": {
       "php": {"kind": "count", "count": 1},
@@ -199,7 +199,7 @@
     },
     "context-component-attribute": {
       "php": {"kind": "error", "class": "Error"},
-      "rust": {"kind": "text", "text": "<divtitle=\"a-b\">a-b</div>"},
+      "rust": {"kind": "text", "text": "<div title=\"a-b\">a-b</div>"},
       "reason": "PHP runs its extension after it has compiled component tags, so the filter in an attribute never runs and PHP reads `slug` as a constant. The engine transforms attribute echoes, so the filter runs."
     },
     "context-component-bound-attribute": {
@@ -279,23 +279,23 @@
     },
     "macro-flush-from-template": {
       "php": {"kind": "text", "text": "1||"},
-      "rust": null,
-      "reason": "PHP lets a template empty the registry while the page renders. The port has no such filter: a template cannot change the registry."
+      "rust": {"kind": "error", "phase": "Render"},
+      "reason": "PHP lets a template empty the registry while the page renders. The port has no such filter: the name is a missing filter, because a template cannot change the registry."
     },
     "macro-has-macro-non-string-value": {
       "php": {"kind": "error", "class": "TypeError"},
       "rust": {"kind": "text", "text": ""},
       "reason": "PHP's `hasMacro` fails on a list. The port answers false for any value that is not a string."
     },
-    "macro-macro-from-template": {
-      "php": {"kind": "error", "class": "ArgumentCountError"},
-      "rust": null,
-      "reason": "PHP calls `BladeFilters::macro` with the echo's value and fails for want of a second argument. The port has no such filter: a template cannot change the registry."
+    "macro-has-macro-str-macro": {
+      "php": {"kind": "text", "text": ""},
+      "rust": {"kind": "text", "text": "1"},
+      "reason": "PHP's `hasMacro` answers for the macros of `BladeFilters` only, so it does not see a `Str` macro. In the port a `Str` macro is a custom filter, which `hasMacro` sees."
     },
     "macro-mixin-from-template": {
       "php": {"kind": "error", "class": "ReflectionException"},
-      "rust": null,
-      "reason": "PHP calls `BladeFilters::mixin` with the echo's value and fails on the class name. The port has no such filter: a template cannot change the registry."
+      "rust": {"kind": "error", "phase": "Render"},
+      "reason": "PHP calls `BladeFilters::mixin` with the echo's value and fails on the class name. The port has no such filter: the name is a missing filter, because a template cannot change the registry."
     },
     "or-or-before-filter-name": {
       "php": {"kind": "text", "text": "A"},
@@ -352,6 +352,11 @@
       "rust": {"kind": "text", "text": "good"},
       "reason": "PHP passes `after_last` to `Str`, which has no method of that name. The port also accepts a `Str` method's name in snake_case."
     },
+    "str-from-base64-binary": {
+      "php": {"kind": "text", "text": "�"},
+      "rust": {"kind": "error", "phase": "Render"},
+      "reason": "PHP's `fromBase64` returns the decoded bytes, and the echo shows a replacement character for the one that is not UTF-8. The engine decodes to text and fails on it."
+    },
     "str-reverse-is-builtin": {
       "php": {"kind": "text", "text": "cb��"},
       "rust": {"kind": "text", "text": "cbá"},
@@ -365,7 +370,7 @@
     "trailing-pipe": {
       "php": {"kind": "error", "class": "ParseError"},
       "rust": {"kind": "error", "phase": "Syntax"},
-      "reason": "PHP drops the empty piece after the last pipe, which leaves a call with no name; Blade then fails to parse it. The port rejects a pipe that no filter follows."
+      "reason": "PHP finds no filter in the chain and leaves the echo as it is; Blade then compiles `'a' | ` into PHP, which fails to parse. The port rejects a pipe that no filter follows."
     },
     "value-contains-the-chain-text": {
       "php": {"kind": "text", "text": "JOHN"},
@@ -398,6 +403,11 @@
     }
   },
   "str": {
+    "from-base64-binary": {
+      "php": {"kind": "bytes", "bytes": "/w=="},
+      "rust": {"kind": "error", "phase": "Render"},
+      "reason": "PHP's `fromBase64` returns the decoded bytes, here one byte that is not UTF-8. The engine decodes to text and fails on it."
+    },
     "private-toStringOr": {
       "php": {"kind": "error", "class": "BadMethodCallException"},
       "rust": {"kind": "error", "phase": "Render"},

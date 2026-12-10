@@ -114,6 +114,7 @@
     { "id": "reverse-null", "call": "reverse", "args": [null] },
     { "id": "repeat-numeric-string-times", "call": "repeat", "args": ["a", "3"] },
     { "id": "repeat-word-times", "call": "repeat", "args": ["a", "three"], "throws": "TypeError" },
-    { "id": "private-toStringOr", "call": "toStringOr", "args": ["a", "b"], "throws": "BadMethodCallException" }
+    { "id": "private-toStringOr", "call": "toStringOr", "args": ["a", "b"], "throws": "BadMethodCallException" },
+    { "id": "from-base64-binary", "call": "fromBase64", "args": ["/w=="] }
   ]
 }

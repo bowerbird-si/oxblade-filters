@@ -677,6 +677,11 @@
                 "class": "BadMethodCallException",
                 "message": "Method Illuminate\\Support\\Str::toStringOr does not exist."
             }
+        },
+        {
+            "id": "from-base64-binary",
+            "type": "string",
+            "bytes": "/w=="
         }
     ]
 }

@@ -697,6 +697,38 @@
             "id": "reverse-markup",
             "type": "string",
             "text": ">b/<a>b<"
+        },
+        {
+            "id": "date-textual-time",
+            "type": "string",
+            "text": "1999-12-31 12:34:56"
+        },
+        {
+            "id": "date-year-0099",
+            "type": "string",
+            "text": "0099-01-01"
+        },
+        {
+            "id": "date-multibyte-offset",
+            "type": "string",
+            "text": "1970-01-01"
+        },
+        {
+            "id": "substr-max-integer-string-start",
+            "type": "string",
+            "text": ""
+        },
+        {
+            "id": "substr-large-integer-string-start",
+            "type": "string",
+            "text": ""
+        },
+        {
+            "id": "substr-nbsp-numeric-string-start",
+            "error": {
+                "class": "TypeError",
+                "message": "mb_substr(): Argument #2 ($start) must be of type int, string given"
+            }
         }
     ]
 }

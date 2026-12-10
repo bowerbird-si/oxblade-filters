@@ -1163,6 +1163,18 @@
         {
             "id": "str-remove-value-is-the-search",
             "text": "b"
+        },
+        {
+            "id": "str-from-base64-binary",
+            "text": "�"
+        },
+        {
+            "id": "macro-has-macro-str-macro",
+            "text": ""
+        },
+        {
+            "id": "value-hostile-text-in-data",
+            "text": "a|b{{ x }}&lt;b&gt;&amp;"
         }
     ]
 }

@@ -116,6 +116,12 @@
     { "id": "trim-list-value", "call": "trim", "args": [[1]], "throws": "TypeError" },
     { "id": "ucfirst-float", "call": "ucfirst", "args": [12.5] },
     { "id": "currency-float-left", "call": "currency", "args": ["1", "X", 0.0] },
-    { "id": "reverse-markup", "call": "reverse", "args": ["<b>a</b>"] }
+    { "id": "reverse-markup", "call": "reverse", "args": ["<b>a</b>"] },
+    { "id": "date-textual-time", "call": "date", "args": ["31 December 1999 12:34:56", "Y-m-d H:i:s"] },
+    { "id": "date-year-0099", "call": "date", "args": ["0099-01-01"] },
+    { "id": "date-multibyte-offset", "call": "date", "args": ["2024-01-01 10:00é"] },
+    { "id": "substr-max-integer-string-start", "call": "substr", "args": ["abcdef", "9223372036854775807", 2] },
+    { "id": "substr-large-integer-string-start", "call": "substr", "args": ["abcdef", "9007199254740993", 2] },
+    { "id": "substr-nbsp-numeric-string-start", "call": "substr", "args": ["abcdef", "\u00a02", 2], "throws": "TypeError" }
   ]
 }
