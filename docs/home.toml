@@ -1,0 +1,86 @@
+# The package's home page on oss.bowerbird.si (the docs site reads it at a pinned commit). The docs overview is
+# docs/index.md. Keep the claims in step with the README; the examples are the quick start and fixtures.
+
+tagline = "Pipe filters inside Blade echoes, such as {{ name | upper }}, for oxblade and Laravel for Rust."
+lead = "Rust port of conedevelopment/blade-filters v1.2.0, checked against 535 fixtures that PHP itself renders. `{{ ' jane ' | trim | ucfirst }}` prints `Jane`: a chain of filters follows the value of an echo, with the seven built-ins, 81 `Str` methods and your own filters, and the echo escapes what they return."
+install = "cargo add oxblade-filters --git https://github.com/bowerbird-si/oxblade-filters"
+
+[[feature]]
+title = "PHP is the oracle"
+text = "535 cases run through conedevelopment/blade-filters on Laravel 12.75 and are compared byte for byte. Every difference is recorded with the port's output and the reason."
+
+[[feature]]
+title = "Seven built-ins"
+text = "`currency`, `date`, `trim`, `substr`, `ucfirst`, `lcfirst` and `reverse`, PHP's `BladeFilters` methods, with PHP's conversions of whatever they receive."
+
+[[feature]]
+title = "81 Str methods"
+text = "`limit`, `slug`, `title`, `plural`, `markdown` and the other methods of Laravel's `Str` that read their value. The value is their first argument, as it is in PHP."
+
+[[feature]]
+title = "Custom filters"
+text = "Register a function on `Filters` and name it after a pipe. It reads its value as PHP would with `php::text`, `php::truthy` and `php::integer`. A template cannot change the registry."
+
+[[feature]]
+title = "Reads pipes like the engine"
+text = "A pipe is a filter pipe only after a complete expression outside brackets, so `||`, closures, strings and comments are read as oxblade reads them. The parser is fuzzed and adds nothing to the source but helper calls."
+
+[[feature]]
+title = "Escaped by the echo"
+text = "A filter returns plain text and the echo escapes it, `markdown` included. View data never reaches template source, and a filter name is an ASCII word inside a string literal."
+
+[[feature]]
+title = "Laravel for Rust provider"
+text = "Turn on the `laravel` feature and add `FiltersServiceProvider` next to `BladeServiceProvider`, and every `.blade.html` view and `blade:check` see the filters."
+
+[[example]]
+title = "In an oxblade template"
+text = "The value and the arguments are oxblade expressions; each filter receives the result of the one before it."
+lang = "blade"
+code = """
+<h1>{{ 'this is a title' | title }}</h1>
+<a href="{{ 'this is a link' | slug }}">Link</a>
+"""
+
+[[example]]
+title = "Standalone oxblade"
+text = "Register the filters on an environment builder, with one custom filter that reads its value as text."
+lang = "rust"
+code = """
+use std::sync::Arc;
+
+use oxblade::engine::Environment;
+use oxblade::loader::MemoryLoader;
+use oxblade::value::{Value, ValueMap};
+use oxblade_filters::{Filters, blade::register};
+
+let views = MemoryLoader::new().view(
+    "welcome",
+    "Hello, {{ '  jane ' | trim | ucfirst }}, you owe {{ price | currency:'EUR' }}.\\n{{ 'welcome' | exclaim }}\\n",
+);
+let mut filters = Filters::new();
+filters.register("exclaim", |value, _| {
+    Ok(Value::string(format!("{}!", oxblade_filters::php::text(value)?)))
+})?;
+let env = register(Environment::builder(views), Arc::new(filters)).build();
+
+let mut data = ValueMap::new();
+data.insert("price".to_owned(), Value::string("17.99"));
+assert_eq!(env.render("welcome", data)?, "Hello, Jane, you owe EUR 17.99.\\nwelcome!\\n");
+"""
+
+[[example]]
+title = "Laravel for Rust"
+text = "Enable `features = [\"laravel\"]` and add `FiltersServiceProvider` next to `BladeServiceProvider`."
+lang = "rust"
+code = """
+use oxblade_filters::{Filters, FiltersServiceProvider};
+use oxblade_laravel::{BladeEngine, BladeServiceProvider};
+
+let app = laravel::Application::configure()
+    .with_providers(|providers| {
+        providers.add(FiltersServiceProvider::new(Filters::new()));
+        providers.add(BladeServiceProvider::new(|_| BladeEngine::new()));
+    })
+    .create();
+"""

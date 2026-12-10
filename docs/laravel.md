@@ -1,0 +1,70 @@
+# Laravel for Rust
+
+This page shows how to register pipe filters in a Laravel for Rust application, so that every view can use them and `blade:check` checks them.
+
+## The provider
+
+Turn on the `laravel` feature:
+
+```toml
+[dependencies]
+oxblade-filters = { git = "https://github.com/bowerbird-si/oxblade-filters", features = ["laravel"] }
+oxblade-laravel = "0.5"
+laravel-rust = { version = "0.2", default-features = false }
+```
+
+Add `FiltersServiceProvider` next to `BladeServiceProvider`. Laravel for Rust has no package discovery,
+so the application lists the provider itself:
+
+```rust
+use oxblade_filters::{Filters, FiltersServiceProvider};
+use oxblade_laravel::{BladeEngine, BladeServiceProvider};
+
+let app = laravel::Application::configure()
+    .with_providers(|providers| {
+        providers.add(FiltersServiceProvider::new(Filters::new()));
+        providers.add(BladeServiceProvider::new(|_| BladeEngine::new()));
+    })
+    .create();
+```
+
+Every `.blade.html` view can then use pipe filters:
+
+```blade
+Hello, {{ '  jane ' | trim | ucfirst }}, you owe {{ price | currency:'EUR' }}.
+```
+
+```html
+Hello, Jane, you owe EUR 17.99.
+```
+
+## Custom filters
+
+Register the application's own filters on the provider, with `filter`, which takes the same function as
+[`Filters::register`](filters.md#custom-filters):
+
+```rust
+use oxblade::value::Value;
+use oxblade_filters::{php, FiltersServiceProvider};
+
+let provider = FiltersServiceProvider::new(oxblade_filters::Filters::new())
+    .filter("shout", |value: &Value, _: &[Value]| {
+        Ok(Value::string(format!("{}!", php::text(value)?.to_uppercase())))
+    })
+    .unwrap();
+```
+
+The filters are registered when the application boots, so they are available in every view, as a macro
+does that `BladeFilters::macro` registers in a provider's boot hook. `filter` returns the provider, so
+several calls chain; it fails with `Error::ReservedFilter` for the name of a built-in.
+
+## The checker
+
+`cargo run -- blade:check` checks the templates with the filters registered, and accepts a filtered echo.
+
+## Reserved names
+
+The provider registers two helpers, `oxblade_filters::pipe` and `oxblade_filters::echo`. Application
+code that registers a helper of one of these names after the provider's registration replaces the
+package's own, and filtered echoes then print whatever that helper returns. Leave the two names to the
+package.

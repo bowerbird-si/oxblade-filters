@@ -11,6 +11,29 @@ follow the engine's real keywords, a per-method contract for `Str`, the value ki
 with their timezone and rollover, fixtures for every difference, and the release evidence to be part of the
 plan. This revision carries all of that.
 
+Revision 4, written after the build. These parts of revision 3 changed while the port was built against
+oxblade 0.5.2; the rest is what shipped.
+
+- Section 2: the crate depends on `oxblade` 0.5.2, where `echo_source` shipped.
+- Section 3: `{{ | upper }}` is refused with "a value is expected before `|`". A chain that starts with
+  its pipe reads as a closure's parameters and is left to the engine. A line comment may end a filter, as
+  it may end the value. A non-ASCII character that starts no word is one token: fuzzing found that the
+  parser stopped on it.
+- Section 4: the value is the first argument of every `Str` call, whatever the method's own order, as a
+  PHP template passes it. So `Read::AsIs` passes the value first, and `{{ 'foobar' | is:'foo*' }}` is
+  false, as in PHP. A parameter that PHP types `string` refuses `null`; one typed `int` takes a float
+  truncated, a boolean and a numeric string. A test reads these from the oracle's list of parameters.
+  `deduplicate` takes a `string`, so it reads its value as text.
+- Section 5: `Filters::apply` returns the engine's error. The error for a `Str` method the port refuses
+  carries the reason as help text.
+- Section 6: 79 cases differ from PHP. `conformance/fixtures/differences.json` holds each one with the
+  port's output. The matrix has one row more, `str.refused`.
+- Section 7: `filter.date-relative` stays `planned`, so the level is `core`.
+- Section 8: the fixtures come from five groups and 535 cases. The `str` group calls each `Str` method
+  through a filter name, the way a template does. The `compile` group is compared by the number of
+  filter calls the transform makes, which the tests read from the echoes the engine hands over.
+  `date` keeps an offset and converts it to UTC, as `strtotime` and `date` do.
+
 ## 1. What the PHP package does
 
 Three classes and an exception, with no configuration, routes, commands or views.

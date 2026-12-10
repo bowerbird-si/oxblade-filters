@@ -22,248 +22,479 @@ php = "8.4"
 setup = "install-php-extensions @composer >/dev/null"
 command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
+hand_maintained = ["conformance/fixtures/differences.json"]
 
 [fixtures]
-# The number of cases across conformance/fixtures/{filters,resolve,compile,echo}.json.
-count = 369
+# The number of cases across conformance/fixtures/{filters,resolve,str,compile,echo}.json.
+count = 535
 source = "self"
 
 [parity]
-level = "partial"
-verified = 2026-12-06
+level = "core"
+verified = 2026-12-10
 
-# One row per upstream ability. Every row starts `planned`; the implementation moves each one to `covered`, with its
-# tests, or to `diverged`, with a reason. The upstream is three classes and an exception: a compiler extension, a
-# filter registry with seven built-in filters and `Str` fallback, and a service provider.
+# One row per upstream ability. The upstream is three classes and an exception: a compiler extension, a
+# filter registry with seven built-in filters and a `Str` fallback, and a service provider. Each `covered`
+# row names the tests and the cases that prove it; each `diverged` row is in the README's "Differences from
+# PHP" and in conformance/fixtures/differences.json, which holds the port's output for its cases.
 
 # ---- The pipe syntax in regular echoes -------------------------------------------------------------------
 
 [[ability]]
 id = "echo.pipe"
 upstream = "{{ $value | filter }} in a regular echo"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/oxblade-filters/tests/pipe.rs::rewrites_a_chain_into_nested_calls_with_echo_outermost",
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/echo.json#value-variable",
+  "conformance/cases/echo.json#syntax-no-spaces",
+]
 
 [[ability]]
 id = "echo.chain"
 upstream = "chained filters: {{ $value | first | second }}"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/oxblade-filters/tests/pipe.rs::rewrites_a_chain_into_nested_calls_with_echo_outermost",
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/echo.json#chain-ucfirst-substr",
+  "conformance/cases/echo.json#chain-three-with-args",
+]
 
 [[ability]]
 id = "echo.arguments"
 upstream = "filter arguments after a colon: literals, variables and expressions, separated by commas"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/oxblade-filters/tests/pipe.rs::rewrites_a_chain_into_nested_calls_with_echo_outermost",
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/echo.json#arg-substr-variables",
+  "conformance/cases/echo.json#arg-currency-variable",
+]
 
 [[ability]]
 id = "echo.value-forms"
 upstream = "the value before the first pipe: a string, a variable, an array access, a property, a function call, arithmetic, a ternary, a coalesce"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-filters/tests/pipe.rs::keeps_the_value_as_written_inside_parentheses",
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/echo.json#value-array-access",
+  "conformance/cases/echo.json#value-property",
+  "conformance/cases/echo.json#value-ternary",
+  "conformance/cases/echo.json#value-null-coalesce",
+]
 
 [[ability]]
 id = "echo.spacing"
 upstream = "spaces, no spaces, tabs and newlines around the pipes and inside the echo"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-filters/tests/pipe.rs::rewrites_a_chain_into_nested_calls_with_echo_outermost",
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/echo.json#syntax-whitespace",
+  "conformance/cases/echo.json#syntax-tab",
+]
 
 [[ability]]
 id = "echo.attribute"
 upstream = "a filtered echo inside an HTML attribute value"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/echo.json#syntax-in-attribute",
+]
 
 [[ability]]
 id = "echo.pipes-in-strings"
 upstream = "pipes inside string literals, in the value and in the arguments"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/oxblade-filters/tests/pipe.rs::strings_comments_and_raw_identifiers_are_read_as_the_engine_reads_them",
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/echo.json#syntax-no-filter",
+  "conformance/cases/echo.json#quotes-pipe-in-value-string",
+]
 
 [[ability]]
 id = "echo.multiline"
 upstream = "an echo whose content spans lines"
-status = "planned"
+status = "diverged"
+reason = "PHP's outer regex has no `s` flag, so an echo that spans lines is never filtered, and Blade then reads the filter's name as a constant. The port filters it."
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/echo.json#syntax-newlines",
+]
 
 [[ability]]
 id = "echo.arguments-parentheses"
 upstream = "parentheses in the filter arguments"
-status = "planned"
+status = "diverged"
+reason = "PHP's chain regex stops at the first unquoted `)`, so it finds no filter pipe, and Blade then fails on the arguments. The port reads the brackets and filters the value."
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/echo.json#arg-substr-parenthesized-expression",
+]
 
 [[ability]]
 id = "echo.arguments-colons"
 upstream = "unquoted colons in the filter arguments"
-status = "planned"
+status = "diverged"
+reason = "PHP keeps only the text up to the second colon as the arguments and drops the rest, so a second segment or a label disappears. The port passes everything after the first colon to the engine, which rejects a label."
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/echo.json#arg-colon-truncation",
+]
 
 [[ability]]
 id = "echo.arguments-labeled"
 upstream = "a labeled argument, filter:name:value"
-status = "planned"
+status = "diverged"
+reason = "PHP evaluates the label as a constant name, which does not exist. The port rejects a labeled argument at compile time."
+tests = [
+  "crates/oxblade-filters/tests/pipe.rs::reports_what_is_wrong_and_where",
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/echo.json#arg-labeled",
+]
 
 [[ability]]
 id = "echo.arguments-empty"
 upstream = "a colon with no arguments after it: filter:"
-status = "planned"
+status = "diverged"
+reason = "PHP adds a comma after the filter's name, and PHP accepts it as a trailing comma, so the filter runs without arguments. The port rejects a colon that no argument follows."
+tests = [
+  "crates/oxblade-filters/tests/pipe.rs::reports_what_is_wrong_and_where",
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/echo.json#arg-empty-after-colon",
+]
 
 [[ability]]
 id = "echo.escaped-quotes"
 upstream = "escaped quotes inside strings that also hold a pipe"
-status = "planned"
+status = "diverged"
+reason = "PHP counts quotes without regard for the escape, so it reads a filter pipe inside the string, and Blade then fails on the broken string. The port reads the escape and filters the whole string."
+tests = [
+  "crates/oxblade-filters/tests/pipe.rs::strings_comments_and_raw_identifiers_are_read_as_the_engine_reads_them",
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/echo.json#quotes-escaped-quote-in-string",
+]
 
 [[ability]]
 id = "echo.value-contains-chain"
 upstream = "a value that repeats the text of its own filter chain"
-status = "planned"
+status = "diverged"
+reason = "PHP removes the chain's text from the value wherever it occurs, including inside a string. The port keeps the value as it is written."
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/echo.json#value-contains-the-chain-text",
+]
 
 [[ability]]
 id = "echo.or-or"
 upstream = "the logical or, ||, in an echo"
-status = "planned"
+status = "diverged"
+reason = "PHP reads the first bar of `||` as an empty filter, drops it, and makes the second bar the pipe of a filter named after what follows it. The port reads the logical or."
+tests = [
+  "crates/oxblade-filters/tests/pipe.rs::logical_or_closures_and_patterns_are_not_pipes",
+  "crates/oxblade-filters/tests/pipe.rs::logical_or_closures_and_patterns_around_a_filter",
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/echo.json#or-or-logical",
+]
 
 [[ability]]
 id = "echo.double-pipe"
 upstream = "two pipes in a row with only space between them"
-status = "planned"
+status = "diverged"
+reason = "PHP's `array_filter` drops the empty piece between two pipes, so the chain is the filters around it. The port requires a filter name after every pipe."
+tests = [
+  "crates/oxblade-filters/tests/pipe.rs::reports_what_is_wrong_and_where",
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/echo.json#double-pipe-spaces",
+]
 
 [[ability]]
 id = "echo.invalid-syntax"
 upstream = "a leading pipe, a trailing pipe, or a number or string where a filter name is expected"
-status = "planned"
+status = "diverged"
+reason = "PHP takes whatever follows a pipe for a filter name, drops a piece that is empty or `0`, and compiles a call that PHP cannot parse at render time. The port rejects the echo at compile time, at the offset of the mistake."
+tests = [
+  "crates/oxblade-filters/tests/pipe.rs::reports_what_is_wrong_and_where",
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/echo.json#trailing-pipe",
+  "conformance/cases/echo.json#filter-name-is-number",
+]
 
 [[ability]]
 id = "echo.variable-filter-name"
 upstream = "a variable as the filter name: {{ $value | $filter }}"
-status = "planned"
+status = "diverged"
+reason = "PHP builds a call whose filter is named by the variable, so the filter named in the variable runs. The port takes the variable's own name for the filter and reports it missing."
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/echo.json#bitwise-variable-filter-name",
+]
 
 [[ability]]
 id = "echo.bitwise-or"
 upstream = "a parenthesized bitwise or in the value: {{ ($a | $b) | upper }}"
-status = "planned"
+status = "diverged"
+reason = "PHP has a bitwise `|`. The Rust dialect has none, so the engine rejects the expression. The port leaves a pipe inside brackets to the engine and filters what follows."
+tests = [
+  "crates/oxblade-filters/tests/pipe.rs::a_pipe_inside_brackets_is_left_to_the_engine",
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/echo.json#bitwise-integers",
+]
 
 [[ability]]
 id = "echo.closures"
 upstream = "closures in the value or in the arguments (Rust syntax, no PHP equivalent)"
-status = "planned"
+status = "diverged"
+reason = "Closures are Rust syntax: PHP finds a pipe in the closure's parameters, builds a call it cannot parse, and fails. The port reads a closure's parameters and filters its result."
+tests = [
+  "crates/oxblade-filters/tests/pipe.rs::logical_or_closures_and_patterns_around_a_filter",
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/echo.json#closure-arguments",
+]
 
 [[ability]]
 id = "echo.raw"
 upstream = "raw echoes, {!! … !!}, are left as they are"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::compile_group",
+  "conformance/cases/compile.json#transform-raw-echo-untouched",
+]
 
 [[ability]]
 id = "echo.raw-literal"
 upstream = "a raw echo of a string literal"
-status = "planned"
+status = "diverged"
+reason = "PHP prints a raw echo of a string as it is. The engine prints only trusted HTML from a raw echo."
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/echo.json#context-raw-echo-unchanged",
+]
 
 [[ability]]
 id = "echo.legacy"
 upstream = "legacy triple-brace echoes, {{{ … }}}"
-status = "planned"
+status = "diverged"
+reason = "PHP's outer regex matches a legacy `{{{ … }}}` echo as well and rewrites it into text Blade cannot parse. The engine leaves legacy echoes alone and rejects this one."
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::compile_group",
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/echo.json#context-legacy-echo",
+]
 
 [[ability]]
 id = "echo.escaped"
 upstream = "escaped echoes, @{{ … }} and @@{{ … }}, are left as they are"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::compile_group",
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/echo.json#context-escaped-echo",
+  "conformance/cases/echo.json#context-double-escaped-echo",
+]
 
 [[ability]]
 id = "echo.comment"
 upstream = "Blade comments: removed before an echo, ignored inside one"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/echo.json#context-comment-before",
+  "conformance/cases/echo.json#context-comment-inside-echo",
+]
 
 [[ability]]
 id = "echo.verbatim"
 upstream = "@verbatim blocks are left as they are"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/echo.json#context-verbatim",
+]
 
 [[ability]]
 id = "echo.code-block"
 upstream = "@php blocks are left as they are"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/echo.json#context-php-block",
+]
 
 [[ability]]
 id = "echo.unclosed"
 upstream = "an echo that is never closed"
-status = "planned"
+status = "diverged"
+reason = "PHP prints an echo that is never closed as it is. The engine reports the echo as unclosed."
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/echo.json#context-unclosed-echo",
+]
 
 [[ability]]
 id = "echo.closing-braces-in-string"
 upstream = "closing braces inside a string literal in the echo"
-status = "planned"
+status = "diverged"
+reason = "PHP's outer regex ends the echo at the `}}` inside the string, and Blade fails on the text that follows. The port reads the string as one token and filters it."
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/echo.json#context-closing-braces-inside-string",
+]
 
 [[ability]]
 id = "echo.directive-arguments"
 upstream = "an echo inside a directive's arguments"
-status = "planned"
+status = "diverged"
+reason = "PHP rewrites the echo inside the directive's arguments, where Blade compiles it again and fails. The engine leaves directive arguments alone, so the text passes on as it is."
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::compile_group",
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/echo.json#context-directive-argument",
+]
 
 [[ability]]
 id = "echo.directive-body"
 upstream = "filtered echoes inside a directive's body"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/echo.json#syntax-in-directive-body",
+]
 
 [[ability]]
 id = "echo.component-attribute"
 upstream = "a filtered echo in a component tag's attribute"
-status = "planned"
+status = "diverged"
+reason = "PHP runs its extension after it has compiled component tags, so a filter in a component attribute never runs, and PHP reads the filter's name as a constant. The engine transforms attribute echoes, so the filter runs."
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/echo.json#context-component-attribute",
+]
 
 [[ability]]
 id = "echo.whitespace"
 upstream = "the newline after an echo, and the whitespace Blade removes around a rendered view"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "crates/oxblade-filters/tests/conformance.rs::compile_group",
+  "conformance/cases/echo.json#syntax-keeps-following-newline",
+  "conformance/cases/compile.json#transform-crlf",
+]
 
 # ---- Resolving a filter name ------------------------------------------------------------------------------
 
 [[ability]]
 id = "resolve.builtin-first"
 upstream = "BladeFilters::__callStatic: the package's own methods run before a macro of the same name"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/oxblade-filters/tests/registry.rs::a_builtin_s_name_is_reserved",
+  "crates/oxblade-filters/tests/conformance.rs::resolve_group",
+  "conformance/cases/resolve.json#resolve-builtin-wins-over-macro",
+]
 
 [[ability]]
 id = "resolve.macro-before-str"
 upstream = "BladeFilters::__callStatic: a macro runs before the Str method of the same name"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/oxblade-filters/tests/registry.rs::a_name_resolves_to_a_macro_before_the_str_method",
+  "crates/oxblade-filters/tests/conformance.rs::resolve_group",
+  "conformance/cases/resolve.json#resolve-macro-shadows-str-method",
+]
 
 [[ability]]
 id = "resolve.str-case-insensitive"
 upstream = "BladeFilters::__callStatic: Str methods match without regard to letter case, as PHP method names do"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::resolve_group",
+  "conformance/cases/resolve.json#resolve-str-method-upper-case",
+  "conformance/cases/resolve.json#resolve-str-method-capitalized",
+]
 
 [[ability]]
 id = "resolve.macro-case-sensitive"
 upstream = "BladeFilters::__callStatic: a macro matches its name exactly"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::resolve_group",
+  "conformance/cases/resolve.json#resolve-macro-upper-case",
+]
 
 [[ability]]
 id = "resolve.missing"
 upstream = "BladeFilters::__callStatic throws MissingBladeFilterException, whose message is the name"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::a_missing_filter_is_a_render_error_that_names_the_filter",
+  "crates/oxblade-filters/tests/laravel.rs::a_missing_filter_fails_the_render_and_names_it",
+  "conformance/cases/resolve.json#resolve-missing",
+]
 
 [[ability]]
 id = "resolve.base-call-static"
 upstream = "BladeFilters::__baseCallStatic runs a macro only, and throws BadMethodCallException otherwise"
-status = "planned"
+status = "diverged"
+reason = "PHP's `__baseCallStatic` runs a macro without falling back to `Str` and throws `BadMethodCallException` for any other name. The port has one resolution, `Filters::apply`, which reports a missing filter for the name."
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::resolve_group",
+  "conformance/cases/resolve.json#resolve-base-call-static-macro",
+]
 
 [[ability]]
 id = "resolve.call-instance"
 upstream = "BladeFilters::__call on an instance: the Macroable trait's instance dispatch"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::resolve_group",
+  "conformance/cases/resolve.json#resolve-call-instance",
+  "conformance/cases/resolve.json#resolve-call-instance-builtin",
+]
 
 # ---- The seven built-in filters ----------------------------------------------------------------------------
 
 [[ability]]
 id = "filter.currency"
 upstream = "BladeFilters::currency($value, $currency = '$', $left = true)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::filters_group",
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/filters.json#currency-default",
+  "conformance/cases/filters.json#currency-right",
+]
 
 [[ability]]
 id = "filter.date"
 upstream = "BladeFilters::date($value, $format = 'Y-m-d') with strtotime"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::filters_group",
+  "crates/oxblade-filters/src/dates.rs::rewrites_the_formats_the_port_reads",
+  "crates/oxblade-filters/src/dates.rs::formats_a_time_and_its_offset_as_php_does",
+  "conformance/cases/filters.json#date-default",
+  "conformance/cases/filters.json#date-offset-time",
+]
 
 [[ability]]
 id = "filter.date-relative"
@@ -273,201 +504,376 @@ status = "planned"
 [[ability]]
 id = "filter.trim"
 upstream = "BladeFilters::trim($value)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::filters_group",
+  "conformance/cases/filters.json#trim-spaces",
+  "conformance/cases/filters.json#trim-all-default-characters",
+]
 
 [[ability]]
 id = "filter.substr"
 upstream = "BladeFilters::substr($value, $start, $length = null) with mb_substr"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::filters_group",
+  "conformance/cases/filters.json#substr-negative-start-and-length",
+  "conformance/cases/filters.json#substr-multibyte-chars",
+]
 
 [[ability]]
 id = "filter.ucfirst"
 upstream = "BladeFilters::ucfirst($value): the first code point in upper case"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::filters_group",
+  "conformance/cases/filters.json#ucfirst-lower",
+  "conformance/cases/filters.json#ucfirst-sharp-s",
+]
 
 [[ability]]
 id = "filter.lcfirst"
 upstream = "BladeFilters::lcfirst($value): the first code point in lower case"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::filters_group",
+  "conformance/cases/filters.json#lcfirst-upper",
+]
 
 [[ability]]
 id = "filter.reverse"
 upstream = "BladeFilters::reverse($value) with strrev"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::filters_group",
+  "conformance/cases/filters.json#reverse-single",
+]
 
 [[ability]]
 id = "filter.reverse-multibyte"
 upstream = "BladeFilters::reverse on text that is not ASCII, where strrev reverses bytes"
-status = "planned"
+status = "diverged"
+reason = "PHP's `reverse` is `strrev`, which reverses bytes and corrupts text that is not ASCII; the echo shows a replacement character for each broken sequence. The port reverses code points."
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::filters_group",
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/filters.json#reverse-multibyte",
+  "conformance/cases/echo.json#str-reverse-is-builtin",
+]
 
 [[ability]]
 id = "filter.conversions"
 upstream = "PHP converts whatever a built-in receives: integers, floats, null, booleans, numeric strings, and collections where a string or a count is expected"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::filters_group",
+  "crates/oxblade-filters/tests/conformance.rs::str_group",
+  "conformance/cases/filters.json#currency-int-value",
+  "conformance/cases/filters.json#substr-bool-start",
+  "conformance/cases/str.json#upper-null",
+]
 
 [[ability]]
 id = "filter.arity"
 upstream = "missing and extra arguments to a built-in: ArgumentCountError and silent acceptance, as for a PHP user function"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::filters_group",
+  "conformance/cases/filters.json#substr-no-start",
+  "conformance/cases/filters.json#trim-extra-argument",
+]
 
 # ---- Str methods as filters --------------------------------------------------------------------------------
 
 [[ability]]
 id = "str.after"
 upstream = "Str::after"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::str_group",
+  "conformance/cases/str.json#after",
+]
 
 [[ability]]
 id = "str.before"
 upstream = "Str::before"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::str_group",
+  "conformance/cases/str.json#before",
+]
 
 [[ability]]
 id = "str.camel"
 upstream = "Str::camel"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::str_group",
+  "conformance/cases/str.json#camel",
+]
 
 [[ability]]
 id = "str.finish"
 upstream = "Str::finish"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::str_group",
+  "conformance/cases/str.json#finish",
+]
 
 [[ability]]
 id = "str.kebab"
 upstream = "Str::kebab"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::str_group",
+  "conformance/cases/str.json#kebab",
+]
 
 [[ability]]
 id = "str.limit"
 upstream = "Str::limit"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::str_group",
+  "conformance/cases/str.json#limit",
+]
 
 [[ability]]
 id = "str.plural"
 upstream = "Str::plural, with an integer, a float, a countable or no count"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::str_group",
+  "conformance/cases/str.json#plural-one",
+  "conformance/cases/str.json#plural-countable",
+  "conformance/cases/str.json#plural-prepend-count",
+]
 
 [[ability]]
 id = "str.singular"
 upstream = "Str::singular"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::str_group",
+  "conformance/cases/str.json#singular",
+]
 
 [[ability]]
 id = "str.slug"
 upstream = "Str::slug"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::str_group",
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/str.json#slug",
+  "conformance/cases/echo.json#value-string-literal",
+]
 
 [[ability]]
 id = "str.snake"
 upstream = "Str::snake"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::str_group",
+  "conformance/cases/str.json#snake",
+]
 
 [[ability]]
 id = "str.start"
 upstream = "Str::start"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::str_group",
+  "conformance/cases/str.json#start",
+]
 
 [[ability]]
 id = "str.studly"
 upstream = "Str::studly"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::str_group",
+  "conformance/cases/str.json#studly",
+]
 
 [[ability]]
 id = "str.title"
 upstream = "Str::title"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::str_group",
+  "conformance/cases/str.json#title",
+]
 
 [[ability]]
 id = "str.other"
-upstream = "every other Str method, including the macro plumbing, the factories and the state changers"
-status = "planned"
+upstream = "every other Str method that reads its value: the rest of the string methods, with the arguments in the order a template passes them"
+status = "covered"
+tests = [
+  "crates/oxblade-filters/src/str_filters.rs::every_filter_names_a_function_the_engine_provides",
+  "crates/oxblade-filters/src/str_filters.rs::the_typed_parameters_are_the_ones_the_oracle_lists",
+  "crates/oxblade-filters/tests/conformance.rs::str_group",
+  "conformance/cases/str.json#afterLast",
+  "conformance/cases/str.json#replace-value-is-the-search",
+  "conformance/cases/str.json#repeat-float-times",
+]
+
+[[ability]]
+id = "str.refused"
+upstream = "the Str methods that are no filter: the macro plumbing, the factories and the state changers, and the private ones"
+status = "diverged"
+reason = "PHP calls `Str::random`, `Str::uuid` and the like when a template names them, and runs `flushMacros` from a template. The port offers only the methods that read their value: these names are a missing filter whose help says why, because a template cannot change the registry and a helper has no clock or randomness to draw on."
+tests = [
+  "crates/oxblade-filters/src/str_filters.rs::every_str_method_is_a_filter_or_is_refused_with_a_reason",
+  "crates/oxblade-filters/tests/registry.rs::a_str_method_that_is_no_filter_says_why",
+  "conformance/cases/str.json#private-toStringOr",
+]
 
 [[ability]]
 id = "str.macro"
 upstream = "a filter that is a Str macro (Str::macro)"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-filters/tests/registry.rs::a_registered_filter_runs_under_its_name",
+  "crates/oxblade-filters/tests/conformance.rs::resolve_group",
+  "conformance/cases/resolve.json#resolve-str-macro",
+]
 
 # ---- Custom filters and the Macroable API ------------------------------------------------------------------
 
 [[ability]]
 id = "macro.register"
 upstream = "BladeFilters::macro($name, $macro)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/oxblade-filters/tests/registry.rs::a_registered_filter_runs_under_its_name",
+  "crates/oxblade-filters/tests/laravel.rs::provider_registers_the_filters_in_every_view",
+  "conformance/cases/resolve.json#resolve-macro",
+]
 
 [[ability]]
 id = "macro.parameters"
 upstream = "a macro's parameters, with defaults, read from the filter's arguments"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/oxblade-filters/tests/registry.rs::a_filter_reads_its_arguments_and_their_defaults",
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/echo.json#macro-default-arguments",
+]
 
 [[ability]]
 id = "macro.replaces-duplicate"
 upstream = "BladeFilters::macro replaces a macro that has the same name"
-status = "planned"
+status = "covered"
+tests = ["crates/oxblade-filters/tests/registry.rs::registering_a_name_again_replaces_the_filter"]
 
 [[ability]]
 id = "macro.has"
 upstream = "BladeFilters::hasMacro($name)"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-filters/tests/registry.rs::has_macro_answers_as_a_filter",
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/echo.json#macro-has-macro-filter-defined",
+]
 
 [[ability]]
 id = "macro.mixin"
 upstream = "BladeFilters::mixin($mixin, $replace = true)"
-status = "planned"
+status = "covered"
+tests = ["crates/oxblade-filters/tests/registry.rs::extend_adds_another_registry_s_filters"]
 
 [[ability]]
 id = "macro.flush"
 upstream = "BladeFilters::flushMacros()"
-status = "planned"
+status = "covered"
+tests = ["crates/oxblade-filters/tests/registry.rs::clear_removes_every_filter"]
 
 # ---- The compiler extension and the service provider -------------------------------------------------------
 
 [[ability]]
 id = "compiler.compile"
 upstream = "BladeFiltersCompiler::compile($value): the template transform on its own"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::compile_group",
+  "crates/oxblade-filters/tests/pipe.rs::the_lowering_adds_a_fixed_amount_per_filter",
+  "conformance/cases/compile.json#transform-chain",
+]
 
 [[ability]]
 id = "compiler.order"
 upstream = "the extension runs where Blade runs extensions: after raw blocks are stored, comments removed and component tags compiled, before echoes and statements"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::compile_group",
+  "conformance/cases/compile.json#transform-raw-echo-untouched",
+  "conformance/cases/compile.json#transform-escaped-echo-untouched",
+]
 
 [[ability]]
 id = "provider.registration"
 upstream = "BladeFiltersServiceProvider::boot registers the compiler extension; extra.laravel.providers discovers it"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/oxblade-filters/tests/laravel.rs::provider_registers_the_filters_in_every_view",
+  "crates/oxblade-filters/tests/laravel.rs::nothing_is_registered_without_the_provider",
+]
 
 [[ability]]
 id = "provider.missing-filter-exception"
 upstream = "Pine\\BladeFilters\\Exceptions\\MissingBladeFilterException"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::a_missing_filter_is_a_render_error_that_names_the_filter",
+  "conformance/cases/resolve.json#resolve-missing-php-function",
+]
 
 # ---- The result of a filtered echo -------------------------------------------------------------------------
 
 [[ability]]
 id = "result.escaping"
 upstream = "a filtered echo is escaped like any echo"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/echo.json#escape-markup-in-value",
+  "conformance/cases/echo.json#escape-ampersand",
+]
 
 [[ability]]
 id = "result.non-string"
 upstream = "a filter that returns a boolean or an integer, and such a result passed on to the next filter"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "crates/oxblade-filters/tests/registry.rs::the_echo_reads_the_last_result_as_php_does",
+  "crates/oxblade-filters/tests/registry.rs::a_value_keeps_its_type_through_the_chain",
+  "conformance/cases/echo.json#result-bool-true",
+  "conformance/cases/echo.json#result-integer-then-string-filter",
+]
 
 [[ability]]
 id = "result.collection"
 upstream = "a filter that returns an array: PHP's array-to-string warning, which Laravel turns into an exception"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "crates/oxblade-filters/tests/registry.rs::the_echo_reads_the_last_result_as_php_does",
+  "conformance/cases/echo.json#result-array",
+]
