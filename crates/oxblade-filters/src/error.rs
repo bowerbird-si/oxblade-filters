@@ -41,7 +41,10 @@ impl fmt::Display for Error {
             Self::ReservedFilter(name) => {
                 write!(out, "filter `{name}` is built in and cannot be replaced")
             }
-            Self::Syntax { message, .. } | Self::Conversion(message) => out.write_str(message),
+            Self::Conversion(message) => out.write_str(message),
+            Self::Syntax { message, offset } => {
+                write!(out, "{message} (byte {offset} of the echo)")
+            }
             Self::Argument { filter, message } => write!(out, "filter `{filter}`: {message}"),
         }
     }

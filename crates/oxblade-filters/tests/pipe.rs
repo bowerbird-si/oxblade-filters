@@ -151,6 +151,7 @@ fn logical_or_closures_and_patterns_are_not_pipes() {
         "f(|a, b| a | b)",
         "1.. | upper",
         "|| |",
+        "'kept' ?? |x|x",
     ] {
         unchanged(source);
     }
@@ -264,11 +265,11 @@ fn a_source_the_engine_rejects_is_left_to_the_engine_before_the_first_pipe() {
 fn trouble_after_a_pipe_is_copied_for_the_engine_to_report() {
     assert_eq!(
         lowering("a | b )"),
-        "(error: `:` or `|` is expected after a filter name at 6)"
+        "(error: `:` or `|` is expected after a filter name (byte 6 of the echo) at 6)"
     );
     assert_eq!(
         lowering("a | 'b' )"),
-        "(error: a filter name is expected after `|` at 4)"
+        "(error: a filter name is expected after `|` (byte 4 of the echo) at 4)"
     );
     assert_eq!(lowering("x | f:(a | b)"), format!("{ECHO}((x), \"f\", (a | b))"));
     assert_eq!(
@@ -305,10 +306,13 @@ fn reports_what_is_wrong_and_where() {
     );
     syntax("name | trim:", "filter arguments are expected after `:`", 11);
     syntax("name | trim:   ", "filter arguments are expected after `:`", 11);
-    assert_eq!(
-        lowering("name | trim: /* nothing */"),
-        format!("{ECHO}((name), \"trim\", /* nothing */)"),
+    // Blanks, a comment or a line break alone are no argument.
+    syntax(
+        "name | trim: /* nothing */",
+        "filter arguments are expected after `:`",
+        11,
     );
+    syntax("name | trim:\n  ", "filter arguments are expected after `:`", 11);
     syntax("name | substr:start:0", "filter arguments cannot be named", 14);
     syntax("name | substr:0, len:2", "filter arguments cannot be named", 17);
     assert_eq!(
@@ -319,6 +323,66 @@ fn reports_what_is_wrong_and_where() {
         lowering("name | f:helper(x:1)"),
         format!("{ECHO}((name), \"f\", helper(x:1))"),
     );
+}
+
+/// An error's text ends with the offset of the mistake inside the echo, which is what the engine reports.
+#[test]
+fn an_error_names_its_offset_in_the_echo() {
+    assert_eq!(
+        rewrite("name |").unwrap_err().to_string(),
+        "a filter name is expected after `|` (byte 6 of the echo)"
+    );
+}
+
+/// The lowering, exactly, on a grid of values, filters and arguments: the helpers open first, the value
+/// and the arguments are copied with every blank inside them, and each filter closes one call. The fuzz
+/// target compares characters without punctuation and blanks; this compares every byte.
+#[test]
+fn the_lowering_is_exact_on_generated_chains() {
+    let values = [
+        "a",
+        "'a b'",
+        "\"x|y\"",
+        "f(a, b)",
+        "(a + b)",
+        "x // note\n",
+        "items[0].name",
+    ];
+    let arguments = [
+        None,
+        Some("1"),
+        Some("'a b'"),
+        Some("\"a|b\""),
+        Some("f(1, 2)"),
+        Some("(a | b)"),
+        Some("'x' /* c */"),
+    ];
+    for value in values {
+        for name in ["f", "upper", "after_last"] {
+            for argument in arguments {
+                for count in 1..=3 {
+                    let segment = match argument {
+                        None => format!(" | {name} "),
+                        Some(argument) => format!(" | {name} : {argument} "),
+                    };
+                    let mut expected = format!("{ECHO}(");
+                    for _ in 1..count {
+                        expected.push_str(&format!("{PIPE}("));
+                    }
+                    expected.push_str(&format!("({value})"));
+                    for _ in 0..count {
+                        expected.push_str(&format!(", \"{name}\""));
+                        if let Some(argument) = argument {
+                            expected.push_str(&format!(", {argument}"));
+                        }
+                        expected.push(')');
+                    }
+                    let source = format!("{value}{}", segment.repeat(count));
+                    assert_eq!(lowering(&source), expected, "{source:?}");
+                }
+            }
+        }
+    }
 }
 
 #[test]

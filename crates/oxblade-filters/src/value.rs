@@ -82,25 +82,38 @@ pub(crate) fn truthy(value: &Value<'_>) -> bool {
 /// An integer the way a PHP parameter of type int takes a value in coercive mode, as Laravel runs PHP.
 ///
 /// An integer is itself, a float is truncated, a boolean is 0 or 1, and `null` is 0. A string counts only
-/// when it is numeric as a whole, surrounding whitespace allowed: one that merely starts with digits is a
-/// warning in PHP, so an exception in Laravel, and a fault here. A value beyond 64 bits is a fault too.
+/// when it is numeric as a whole, with PHP's whitespace allowed around it: one that merely starts with
+/// digits is a warning in PHP, so an exception in Laravel, and a fault here. A value beyond 64 bits is a
+/// fault too. An integer written with digits only is read exactly, as PHP reads it, with no digit lost.
 pub(crate) fn integer(value: &Value<'_>) -> Result<i64, Fault> {
     match value.scalar() {
         Value::Int(integer) => Ok(integer),
         Value::Float(number) => truncate(number).ok_or_else(|| Fault::new("an integer", value)),
         Value::Bool(boolean) => Ok(i64::from(boolean)),
         Value::Null => Ok(0),
-        Value::Str(text) | Value::Html(text) => numeric(&text)
-            .and_then(truncate)
-            .ok_or_else(|| Fault::new("an integer", value)),
+        Value::Str(text) | Value::Html(text) => numeric(&text).ok_or_else(|| Fault::new("an integer", value)),
         _ => Err(Fault::new("an integer", value)),
     }
 }
 
-/// A string that is numeric as a whole, as its number.
-fn numeric(text: &str) -> Option<f64> {
-    let trimmed = text.trim();
-    let bytes = trimmed.as_bytes();
+/// The whitespace a numeric string may have around it in PHP: space, tab, line break, carriage return,
+/// form feed and vertical tab. A no-break space is not part of it.
+const BLANKS: [char; 6] = [' ', '\t', '\n', '\r', '\x0C', '\x0B'];
+
+/// A string that is numeric as a whole, as an integer: digits only, as they are written; a float or a
+/// number with a fraction or an exponent, truncated.
+fn numeric(text: &str) -> Option<i64> {
+    let trimmed = text.trim_matches(BLANKS);
+    let digits = trimmed.strip_prefix(['+', '-']).unwrap_or(trimmed);
+    if !digits.is_empty() && digits.bytes().all(|byte| byte.is_ascii_digit()) {
+        return trimmed.parse().ok();
+    }
+    real(trimmed).and_then(truncate)
+}
+
+/// A string that is a float as PHP reads one: digits, a fraction, and an exponent.
+fn real(text: &str) -> Option<f64> {
+    let bytes = text.as_bytes();
     let mut at = usize::from(matches!(bytes.first(), Some(b'+' | b'-')));
     let mut digits = 0;
     while bytes.get(at).is_some_and(u8::is_ascii_digit) {
@@ -131,7 +144,7 @@ fn numeric(text: &str) -> Option<f64> {
             return None;
         }
     }
-    (at == bytes.len()).then(|| trimmed.parse().ok()).flatten()
+    (at == bytes.len()).then(|| text.parse().ok()).flatten()
 }
 
 /// A float cut to an integer when PHP can take it.

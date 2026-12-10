@@ -31,7 +31,7 @@ const ARGUMENT_ERRORS: [&str; 4] = ["ArgumentCountError", "ErrorException", "Typ
 const CONTEXT_VIEWS: [(&str, &str); 2] = [
     (
         "components.alert",
-        "<div{{ attributes }}>{{ title }}{{ slot }}</div>",
+        "<div {{ attributes }}>{{ title }}{{ slot }}</div>",
     ),
     ("partial", "[{{ k }}]"),
 ];

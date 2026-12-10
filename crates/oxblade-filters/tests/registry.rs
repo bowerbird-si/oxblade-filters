@@ -272,6 +272,50 @@ fn a_value_keeps_its_type_through_the_chain() {
     assert_eq!(render(&filters, "{{ '' | count | upper }}").unwrap(), "3");
 }
 
+/// A date the reader cannot read gives the epoch, whatever bytes it holds. View data is untrusted: an
+/// offset that starts with a multibyte character used to unwind the render.
+#[test]
+fn a_date_the_reader_cannot_read_gives_the_epoch() {
+    let filters = Filters::new();
+    for input in ["2024-01-01 10:00é", "1999-12-31T23:59:59+é", "1999-12-31é", "+"] {
+        let dated = filters.apply("date", &Value::string(input), &[]).unwrap();
+        assert_eq!(dated.display().unwrap(), "1970-01-01", "{input:?}");
+    }
+    let views = MemoryLoader::new().view("page", "{{ input | date }}");
+    let environment = register(Environment::builder(views), Arc::new(filters)).build();
+    let mut data = ValueMap::new();
+    data.insert("input".to_owned(), Value::string("2024-01-01 10:00é"));
+    assert_eq!(environment.render("page", data).unwrap(), "1970-01-01");
+}
+
+/// PHP reads an integer written with digits only exactly, and allows its own whitespace around a number.
+#[test]
+fn an_integer_string_is_read_exactly() {
+    for (text, integer) in [
+        ("9007199254740993", 9_007_199_254_740_993),
+        ("9223372036854775807", i64::MAX),
+        ("-9223372036854775808", i64::MIN),
+        (" 2 ", 2),
+        ("\t2\n", 2),
+        ("\u{b}2\u{c}", 2),
+        ("1.9", 1),
+        ("1e3", 1000),
+    ] {
+        assert_eq!(php::integer(&Value::string(text)), Ok(integer), "{text:?}");
+    }
+    let expected = Err(Error::Conversion("expects an integer, got string".to_owned()));
+    for text in ["\u{a0}2", "2\u{a0}", "1x", "", "9223372036854775808"] {
+        assert_eq!(php::integer(&Value::string(text)), expected, "{text:?}");
+    }
+}
+
+/// A template that needs no filter renders as it does without the package: `??` expects an expression, so
+/// the closure after it is not split into filters.
+#[test]
+fn a_filter_free_echo_with_a_coalesce_still_renders() {
+    assert_eq!(render(&Filters::new(), "{{ 'kept' ?? |x|x }}").unwrap(), "kept");
+}
+
 /// The echo reads the last filter's result the way PHP echoes it.
 #[test]
 fn the_echo_reads_the_last_result_as_php_does() {

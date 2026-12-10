@@ -30,9 +30,14 @@ pub(crate) const ECHO: &str = "oxblade_filters::echo";
 ///     rewrite(" name | trim | substr:0,2 ").unwrap(),
 ///     Some("oxblade_filters::echo(oxblade_filters::pipe((name), \"trim\"), \"substr\", 0,2)".to_owned()),
 /// );
-/// assert_eq!(rewrite("items.filter(|row| row.on).len()").unwrap(), None);
-/// assert_eq!(rewrite("'a' | | upper").unwrap_err().to_string(), "a filter name is expected after `|`");
-/// assert_eq!(rewrite("| upper").unwrap_err().to_string(), "a value is expected before `|`");
+/// assert_eq!(
+///     rewrite("'a' | | upper").unwrap_err().to_string(),
+///     "a filter name is expected after `|` (byte 6 of the echo)"
+/// );
+/// assert_eq!(
+///     rewrite("| upper").unwrap_err().to_string(),
+///     "a value is expected before `|` (byte 0 of the echo)"
+/// );
 /// ```
 pub fn rewrite(source: &str) -> Result<Option<String>> {
     // A filter with no value before it. A closure starts with a bar too, but another bar closes its parameters.
@@ -49,18 +54,34 @@ pub fn rewrite(source: &str) -> Result<Option<String>> {
     let Some(pipes) = pipes(source) else {
         return Ok(None);
     };
-    let mut rewritten = String::with_capacity(source.len() + pipes.len() * (PIPE.len() + 16));
-    rewritten.push('(');
-    rewritten.push_str(trim(&source[..pipes[0]]));
-    rewritten.push(')');
-    let mut start = pipes[0] + 1;
-    let last = pipes.len() - 1;
     let ends = pipes.iter().skip(1).copied().chain(std::iter::once(source.len()));
-    for (index, end) in ends.enumerate() {
+    let value = trim(&source[..pipes[0]]);
+    let mut start = pipes[0] + 1;
+    let mut size = ECHO.len() + 3 + value.len() + pipes.len();
+    let mut filters = Vec::with_capacity(pipes.len());
+    for end in ends {
         let (name, arguments) = filter(&source[start..end], start)?;
         start = end + 1;
-        let helper = if index == last { ECHO } else { PIPE };
-        rewritten = format!("{helper}({rewritten}, \"{name}\"{arguments})");
+        size += PIPE.len() + 5 + name.len() + arguments.len();
+        filters.push((name, arguments));
+    }
+    // One pass: the helpers open first, the innermost filter comes first, and each filter closes one call.
+    let mut rewritten = String::with_capacity(size);
+    rewritten.push_str(ECHO);
+    rewritten.push('(');
+    for _ in 1..filters.len() {
+        rewritten.push_str(PIPE);
+        rewritten.push('(');
+    }
+    rewritten.push('(');
+    rewritten.push_str(value);
+    rewritten.push(')');
+    for (name, arguments) in filters {
+        rewritten.push_str(", \"");
+        rewritten.push_str(name);
+        rewritten.push('"');
+        rewritten.push_str(&arguments);
+        rewritten.push(')');
     }
     Ok(Some(rewritten))
 }
@@ -106,7 +127,9 @@ fn filter(segment: &str, base: usize) -> Result<(&str, String)> {
             offset,
         });
     };
-    if trim(arguments).is_empty() {
+    // Blanks, a comment or a line break alone are no argument.
+    let skipped = blank(arguments).unwrap_or(arguments.len());
+    if arguments[skipped..].trim().is_empty() {
         return Err(Error::Syntax {
             message: "filter arguments are expected after `:`".to_owned(),
             offset,
@@ -242,8 +265,14 @@ impl<'a> Lexer<'a> {
                 self.pipe()?;
                 Token::Other
             }
+            b'?' if self.source.as_bytes().get(self.at + 1) == Some(&b'?') => {
+                // `??` is the coalesce operator: an expression follows it, and a `|` there starts a closure.
+                self.at += 2;
+                self.complete = false;
+                Token::Other
+            }
             b'?' => {
-                // The postfix `?` keeps an expression complete; elsewhere it expects one.
+                // The postfix `?` keeps an expression complete.
                 self.at += 1;
                 Token::Other
             }
