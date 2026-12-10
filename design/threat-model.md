@@ -91,15 +91,17 @@ Runs on 10 Dec 2026, with `nightly-2026-11-15` and `-timeout=25`:
 
 The transform emits calls to two helpers with fixed names, `oxblade_filters::pipe` and
 `oxblade_filters::echo`, and the crate registers them on the environment. Three things can take their
-place, and all three are trusted code, so no boundary is crossed; the names are documented as
-reserved:
+place; the names are documented as reserved:
 
-- application code that registers a helper of the same name after the package's registration
+- application code that registers a helper of the same name after the package's registration. This is
+  trusted code, so no boundary is crossed
   (`crates/oxblade-filters/tests/laravel.rs::an_application_helper_of_the_reserved_name_wins`);
-- a template's `@use`, which can alias the first segment of the path;
+- a template's `@use`, which can alias the first segment of the path. A template is trusted code too.
 - a value in the view's data under the helper's whole name, because the engine looks that name up in
-  the view before it calls the helper. An application that forwards arbitrary top-level keys into view
-  data lets one of them fail the render. `docs/security.md` says so.
+  the view before it calls the helper. This one is untrusted data: an application that forwards
+  arbitrary top-level keys into view data lets one of them fail the render of every filtered echo. That
+  is a denial of service by data, not a leak, and the application avoids it by not forwarding such keys.
+  `docs/security.md` says so.
 
 ## Out of scope
 

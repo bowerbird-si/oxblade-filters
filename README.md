@@ -119,8 +119,9 @@ misread templates; the port reads them the way Blade and the engine do.
 ### Where the extension runs
 
 The engine hands the port every escaped echo of the template text and of component attribute values,
-with Blade comments removed. PHP's extension runs at another point: after Blade stored raw blocks and
-removed comments, but before it compiled component tags. That makes the next two differences.
+with Blade comments removed. PHP's extension runs later in Blade's compilation, after Blade stored raw
+blocks, removed comments and compiled component tags, on the inline HTML that is left. That makes the
+next two differences.
 
 15. **A filter in a component tag's attribute runs.** PHP's extension runs after Blade has compiled
     component tags, so `<x-alert title="{{ 'a b' | slug }}" />` is never filtered and PHP reads `slug`
