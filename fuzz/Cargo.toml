@@ -11,11 +11,19 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "0.4"
-oxblade-filters = { path = "../crates/oxblade-filters", default-features = false }
+oxblade = "0.5.2"
+oxblade-filters = { path = "../crates/oxblade-filters", default-features = false, features = ["blade"] }
 
 [[bin]]
 name = "pipe"
 path = "fuzz_targets/pipe.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "date"
+path = "fuzz_targets/date.rs"
 test = false
 doc = false
 bench = false
