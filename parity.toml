@@ -26,7 +26,7 @@ hand_maintained = ["conformance/fixtures/differences.json"]
 
 [fixtures]
 # The number of cases across conformance/fixtures/{filters,resolve,str,compile,echo}.json.
-count = 535
+count = 546
 source = "self"
 
 [parity]
@@ -120,6 +120,7 @@ tests = [
   "crates/oxblade-filters/tests/conformance.rs::echo_group",
   "conformance/cases/echo.json#syntax-no-filter",
   "conformance/cases/echo.json#quotes-pipe-in-value-string",
+  "conformance/cases/echo.json#value-hostile-text-in-data",
 ]
 
 [[ability]]
@@ -467,6 +468,7 @@ tests = [
   "crates/oxblade-filters/tests/conformance.rs::resolve_group",
   "conformance/cases/resolve.json#resolve-call-instance",
   "conformance/cases/resolve.json#resolve-call-instance-builtin",
+  "conformance/cases/resolve.json#resolve-call-instance-str-method",
 ]
 
 # ---- The seven built-in filters ----------------------------------------------------------------------------
@@ -494,6 +496,10 @@ tests = [
   "crates/oxblade-filters/src/dates.rs::formats_a_time_and_its_offset_as_php_does",
   "conformance/cases/filters.json#date-default",
   "conformance/cases/filters.json#date-offset-time",
+  "conformance/cases/filters.json#date-textual-time",
+  "conformance/cases/filters.json#date-year-0099",
+  "conformance/cases/filters.json#date-multibyte-offset",
+  "crates/oxblade-filters/tests/registry.rs::a_date_the_reader_cannot_read_gives_the_epoch",
 ]
 
 [[ability]]
@@ -551,7 +557,9 @@ status = "covered"
 core = true
 tests = [
   "crates/oxblade-filters/tests/conformance.rs::filters_group",
-  "conformance/cases/filters.json#reverse-single",
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
+  "conformance/cases/filters.json#reverse-palindrome",
+  "conformance/cases/echo.json#chain-builtin-then-str",
 ]
 
 [[ability]]
@@ -574,8 +582,11 @@ core = true
 tests = [
   "crates/oxblade-filters/tests/conformance.rs::filters_group",
   "crates/oxblade-filters/tests/conformance.rs::str_group",
+  "crates/oxblade-filters/tests/registry.rs::an_integer_string_is_read_exactly",
   "conformance/cases/filters.json#currency-int-value",
   "conformance/cases/filters.json#substr-bool-start",
+  "conformance/cases/filters.json#substr-max-integer-string-start",
+  "conformance/cases/filters.json#substr-nbsp-numeric-string-start",
   "conformance/cases/str.json#upper-null",
 ]
 
@@ -643,7 +654,9 @@ status = "covered"
 core = true
 tests = [
   "crates/oxblade-filters/tests/conformance.rs::str_group",
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
   "conformance/cases/str.json#limit",
+  "conformance/cases/echo.json#chain-trim-title-limit",
 ]
 
 [[ability]]
@@ -675,7 +688,7 @@ tests = [
   "crates/oxblade-filters/tests/conformance.rs::str_group",
   "crates/oxblade-filters/tests/conformance.rs::echo_group",
   "conformance/cases/str.json#slug",
-  "conformance/cases/echo.json#value-string-literal",
+  "conformance/cases/echo.json#syntax-in-attribute",
 ]
 
 [[ability]]
@@ -712,7 +725,9 @@ status = "covered"
 core = true
 tests = [
   "crates/oxblade-filters/tests/conformance.rs::str_group",
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
   "conformance/cases/str.json#title",
+  "conformance/cases/echo.json#syntax-in-heading",
 ]
 
 [[ability]]
@@ -726,6 +741,7 @@ tests = [
   "conformance/cases/str.json#afterLast",
   "conformance/cases/str.json#replace-value-is-the-search",
   "conformance/cases/str.json#repeat-float-times",
+  "conformance/cases/str.json#from-base64-binary",
 ]
 
 [[ability]]
@@ -742,11 +758,15 @@ tests = [
 [[ability]]
 id = "str.macro"
 upstream = "a filter that is a Str macro (Str::macro)"
-status = "covered"
+status = "diverged"
+reason = "The filter runs as in PHP, but it is registered on `Filters` as a custom filter, so `hasMacro` answers for it too. PHP's `BladeFilters::hasMacro` answers for its own macros only and does not see a `Str` macro."
 tests = [
   "crates/oxblade-filters/tests/registry.rs::a_registered_filter_runs_under_its_name",
   "crates/oxblade-filters/tests/conformance.rs::resolve_group",
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
   "conformance/cases/resolve.json#resolve-str-macro",
+  "conformance/cases/echo.json#str-macro",
+  "conformance/cases/echo.json#macro-has-macro-str-macro",
 ]
 
 # ---- Custom filters and the Macroable API ------------------------------------------------------------------
@@ -816,23 +836,35 @@ tests = [
 [[ability]]
 id = "compiler.order"
 upstream = "the extension runs where Blade runs extensions: after raw blocks are stored, comments removed and component tags compiled, before echoes and statements"
-status = "covered"
+status = "diverged"
+reason = "The engine hands the transform the echoes of template text and of component attribute values, with Blade comments removed, before it parses them. PHP's extension runs on other text: after it stored raw blocks and removed comments, but before it compiled component tags. So PHP also rewrites the text inside a stored comment or `@verbatim` block and inside a directive's arguments, and never a component attribute. The rendered output differs for a component attribute, which is filtered here, and for an echo inside directive arguments, which is left alone here; both are recorded."
 core = true
 tests = [
   "crates/oxblade-filters/tests/conformance.rs::compile_group",
+  "crates/oxblade-filters/tests/conformance.rs::echo_group",
   "conformance/cases/compile.json#transform-raw-echo-untouched",
   "conformance/cases/compile.json#transform-escaped-echo-untouched",
+  "conformance/cases/compile.json#transform-comment",
+  "conformance/cases/echo.json#context-component-attribute",
+  "conformance/cases/echo.json#context-directive-argument",
 ]
 
 [[ability]]
 id = "provider.registration"
-upstream = "BladeFiltersServiceProvider::boot registers the compiler extension; extra.laravel.providers discovers it"
+upstream = "BladeFiltersServiceProvider::boot registers the compiler extension"
 status = "covered"
 core = true
 tests = [
   "crates/oxblade-filters/tests/laravel.rs::provider_registers_the_filters_in_every_view",
   "crates/oxblade-filters/tests/laravel.rs::nothing_is_registered_without_the_provider",
 ]
+
+[[ability]]
+id = "provider.discovery"
+upstream = "extra.laravel.providers: Composer and Laravel discover the provider"
+status = "diverged"
+reason = "Laravel for Rust has no package discovery. The application adds `FiltersServiceProvider` to its providers itself, next to `BladeServiceProvider`."
+tests = ["crates/oxblade-filters/tests/laravel.rs::provider_registers_the_filters_in_every_view"]
 
 [[ability]]
 id = "provider.missing-filter-exception"
@@ -854,6 +886,7 @@ tests = [
   "crates/oxblade-filters/tests/conformance.rs::echo_group",
   "conformance/cases/echo.json#escape-markup-in-value",
   "conformance/cases/echo.json#escape-ampersand",
+  "conformance/cases/echo.json#value-hostile-text-in-data",
 ]
 
 [[ability]]

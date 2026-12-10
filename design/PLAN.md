@@ -11,28 +11,45 @@ follow the engine's real keywords, a per-method contract for `Str`, the value ki
 with their timezone and rollover, fixtures for every difference, and the release evidence to be part of the
 plan. This revision carries all of that.
 
-Revision 4, written after the build. These parts of revision 3 changed while the port was built against
-oxblade 0.5.2; the rest is what shipped.
+Revision 4, written after the build and the release audits. These parts of revision 3 changed while the
+port was built against oxblade 0.5.2; the rest is what shipped.
 
+- Section 1: an instance call, `(new BladeFilters)->slug('a b')`, resolves like `__callStatic` in PHP, as
+  the oracle shows, so `Filters::apply` covers it. `BladeFilters::hasMacro` does not see a `Str` macro in
+  PHP; here a `Str` macro is a custom filter, which `hasMacro` sees.
 - Section 2: the crate depends on `oxblade` 0.5.2, where `echo_source` shipped.
 - Section 3: `{{ | upper }}` is refused with "a value is expected before `|`". A chain that starts with
-  its pipe reads as a closure's parameters and is left to the engine. A line comment may end a filter, as
-  it may end the value. A non-ASCII character that starts no word is one token: fuzzing found that the
-  parser stopped on it.
+  its pipe reads as a closure's parameters and is left to the engine. `??` is one operator that expects
+  an expression, so the closure after it in `{{ 'kept' ?? |x|x }}` is not split into filters. A line
+  comment may end a filter, as it may end the value, and a colon followed only by blanks, a comment or a
+  line break is refused. A non-ASCII character that starts no word is one token: fuzzing found that the
+  parser stopped on it. The lowering writes the source once, so it takes time linear in the number of
+  filters; an earlier draft copied the whole lowered source once per filter. Every syntax error's text
+  ends with its byte offset in the echo.
 - Section 4: the value is the first argument of every `Str` call, whatever the method's own order, as a
   PHP template passes it. So `Read::AsIs` passes the value first, and `{{ 'foobar' | is:'foo*' }}` is
   false, as in PHP. A parameter that PHP types `string` refuses `null`; one typed `int` takes a float
   truncated, a boolean and a numeric string. A test reads these from the oracle's list of parameters.
-  `deduplicate` takes a `string`, so it reads its value as text.
+  `deduplicate` takes a `string`, so it reads its value as text. An integer string of digits only is read
+  exactly, and the whitespace allowed around a number is PHP's, which does not include a no-break space.
+  `date` also reads a time after a date with a month's name, and a year written with more than two
+  digits is itself, so `0099-01-01` stays `0099-01-01`. The audits found that an offset which begins with
+  a multibyte character unwound the render; the reader takes its sign as one ASCII byte now, and a fuzz
+  target covers it. `fromBase64` of bytes that are not UTF-8 is an error, where PHP passes the bytes on.
 - Section 5: `Filters::apply` returns the engine's error. The error for a `Str` method the port refuses
   carries the reason as help text.
-- Section 6: 79 cases differ from PHP. `conformance/fixtures/differences.json` holds each one with the
-  port's output. The matrix has one row more, `str.refused`.
+- Section 6: 81 cases differ from PHP. `conformance/fixtures/differences.json` holds each one with the
+  port's output. The matrix has two rows more than planned, `str.refused` and `provider.discovery`, and
+  two planned as covered are `diverged`: `str.macro`, because `hasMacro` sees a `Str` macro here, and
+  `compiler.order`, because the engine hands the transform other text than PHP's extension runs on.
 - Section 7: `filter.date-relative` stays `planned`, so the level is `core`.
-- Section 8: the fixtures come from five groups and 535 cases. The `str` group calls each `Str` method
+- Section 8: the fixtures come from five groups and 546 cases. The `str` group calls each `Str` method
   through a filter name, the way a template does. The `compile` group is compared by the number of
-  filter calls the transform makes, which the tests read from the echoes the engine hands over.
-  `date` keeps an offset and converts it to UTC, as `strtotime` and `date` do.
+  filter calls the transform makes, which the tests read from the echoes the engine hands over. There
+  are two fuzz targets, for the pipe parser and for the date reader. The pipe target compares the
+  characters of the lowered source with those of the input without punctuation and blanks, and skips
+  that check on a source with a comment marker; `the_lowering_is_exact_on_generated_chains` compares
+  every byte on a grid of values, filters and arguments.
 
 ## 1. What the PHP package does
 

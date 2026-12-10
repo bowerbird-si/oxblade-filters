@@ -55,7 +55,8 @@ lists each case.
 
 ### What is refused
 
-These are compile errors, reported at the echo and at the offset of the mistake:
+These are compile errors. The engine reports them at the echo, and the message ends with the byte offset
+of the mistake inside the echo:
 
 | You write                       | The error                                        |
 | ------------------------------- | ------------------------------------------------ |
@@ -94,18 +95,18 @@ whole. An extra argument is ignored, as it is for a PHP function.
 
 ## `Str` methods as filters
 
-Any `Str` method that reads its value can follow a pipe. These 81 are offered:
+Any `Str` method that reads its value can follow a pipe. These 83 are offered:
 
 `after`, `afterLast`, `apa`, `ascii`, `before`, `beforeLast`, `between`, `betweenFirst`, `camel`,
 `charAt`, `chopEnd`, `chopStart`, `contains`, `containsAll`, `convertCase`, `doesntContain`,
-`doesntEndWith`, `doesntStartWith`, `endsWith`, `excerpt`, `finish`, `headline`, `initials`,
+`doesntEndWith`, `doesntStartWith`, `endsWith`, `excerpt`, `finish`, `fromBase64`, `headline`, `initials`,
 `inlineMarkdown`, `isAscii`, `kebab`, `length`, `limit`, `lower`, `ltrim`, `mask`, `markdown`, `numbers`,
 `padBoth`, `padLeft`, `padRight`, `pascal`, `plural`, `pluralPascal`, `pluralStudly`, `position`,
 `repeat`, `rtrim`, `singular`, `slug`, `snake`, `squish`, `start`, `startsWith`, `studly`, `substrCount`,
-`substrReplace`, `take`, `title`, `transliterate`, `ucsplit`, `ucwords`, `unwrap`, `upper`, `wordCount`,
-`wordWrap`, `words`, `wrap`, `deduplicate`, `is`, `isMatch`, `match`, `matchAll`, `remove`, `replace`,
-`replaceArray`, `replaceEnd`, `replaceFirst`, `replaceLast`, `replaceMatches`, `replaceStart`, `swap`,
-`isJson`, `isUlid`, `isUrl`, `isUuid`.
+`substrReplace`, `take`, `title`, `toBase64`, `transliterate`, `ucsplit`, `ucwords`, `unwrap`, `upper`,
+`wordCount`, `wordWrap`, `words`, `wrap`, `deduplicate`, `is`, `isMatch`, `match`, `matchAll`, `remove`,
+`replace`, `replaceArray`, `replaceEnd`, `replaceFirst`, `replaceLast`, `replaceMatches`, `replaceStart`,
+`swap`, `isJson`, `isUlid`, `isUrl`, `isUuid`.
 
 The built-ins come first, so `trim`, `ucfirst`, `lcfirst`, `substr` and `reverse` are always the
 built-ins above.
@@ -139,6 +140,8 @@ Four things to know:
 - **A boolean prints `1` or nothing, a number its digits.** A result that is a list, as `ucsplit` and
   `matchAll` give, is an error at the echo, as PHP's warning is an exception in Laravel.
 - **`markdown` and `inlineMarkdown` return HTML as text.** The echo escapes it, as `e()` does in PHP.
+- **`fromBase64` decodes to text.** Bytes that are not UTF-8 are an error. PHP passes them on, and the
+  echo shows a replacement character for each one.
 - **A parameter that is typed in PHP is read as PHP reads it.** `repeat` and `take` take the count or the
   length as an integer, truncated from a float; `deduplicate`, `repeat` and `convertCase` refuse `null`
   with an error, where an untyped parameter reads it as an empty string.
@@ -156,7 +159,8 @@ whose help text says why:
 | `toStringOr` | it is private, and PHP refuses the call |
 
 `hasMacro` is the exception: PHP answers it as a filter, and so does the port. `{{ 'exclaim' | hasMacro }}`
-prints `1` when a custom filter `exclaim` is registered, and nothing otherwise.
+prints `1` when a custom filter `exclaim` is registered, and nothing otherwise. PHP's `hasMacro` does not
+see a `Str` macro; here a `Str` macro is a custom filter, so `{{ 'shout' | hasMacro }}` prints `1` for it.
 
 ## Dates
 

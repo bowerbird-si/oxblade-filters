@@ -24,7 +24,7 @@ This page lists what conedevelopment/blade-filters offers in PHP, its equivalent
 macro and never runs it. Templates render the same.
 
 Apart from the differences below, the output is the same as PHP's. The crate's tests compare it with
-output that PHP itself renders, on 535 cases.
+output that PHP itself renders, on 546 cases.
 
 ## What to change in a template
 
@@ -79,6 +79,10 @@ Change these:
 - **`random`, `uuid`, `flushMacros`** and the other `Str` methods that make a value or change state are
   not filters here: the render fails with a missing filter whose help says why.
 - **`{{ ['a'] \| hasMacro }}`** prints nothing here, where PHP fails on the list.
+- **`fromBase64`** of bytes that are not UTF-8 fails here. PHP returns the bytes, and the echo shows a
+  replacement character for each one.
+- **`{{ 'shout' | hasMacro }}`** prints `1` here for a filter that is a `Str` macro in PHP, because here
+  it is a custom filter. PHP's `hasMacro` does not see a `Str` macro.
 
 ## Traps
 
