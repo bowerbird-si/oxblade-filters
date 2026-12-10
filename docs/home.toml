@@ -3,7 +3,7 @@
 
 tagline = "Pipe filters inside Blade echoes, such as {{ name | upper }}, for oxblade and Laravel for Rust."
 lead = "Rust port of conedevelopment/blade-filters v1.2.0, checked against 535 fixtures that PHP itself renders. `{{ ' jane ' | trim | ucfirst }}` prints `Jane`: a chain of filters follows the value of an echo, with the seven built-ins, 81 `Str` methods and your own filters, and the echo escapes what they return."
-install = "cargo add oxblade-filters --git https://github.com/bowerbird-si/oxblade-filters"
+install = "cargo add oxblade-filters"
 
 [[feature]]
 title = "PHP is the oracle"

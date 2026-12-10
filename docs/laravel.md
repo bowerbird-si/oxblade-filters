@@ -8,7 +8,7 @@ Turn on the `laravel` feature:
 
 ```toml
 [dependencies]
-oxblade-filters = { git = "https://github.com/bowerbird-si/oxblade-filters", features = ["laravel"] }
+oxblade-filters = { version = "0.1", features = ["laravel"] }
 oxblade-laravel = "0.5"
 laravel-rust = { version = "0.2", default-features = false }
 ```

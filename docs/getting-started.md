@@ -8,7 +8,7 @@ Add the crate and oxblade for the engine:
 
 ```toml
 [dependencies]
-oxblade-filters = { git = "https://github.com/bowerbird-si/oxblade-filters" }
+oxblade-filters = "0.1"
 oxblade = "0.5"
 ```
 

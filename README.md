@@ -1,7 +1,7 @@
 # oxblade-filters
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/oxblade-filters/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/oxblade-filters/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://github.com/bowerbird-si/oxblade-filters/blob/main/docs/index.md) [![PHP parity: core](https://img.shields.io/badge/parity-core%20%C2%B7%20535%20fixtures-green?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/oxblade-filters/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/oxblade-filters/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/oxblade-filters?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/oxblade-filters) [![docs.rs](https://img.shields.io/docsrs/oxblade-filters?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/oxblade-filters) [![PHP parity: core](https://img.shields.io/badge/parity-core%20%C2%B7%20535%20fixtures-green?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
 <!-- /kit:badges -->
 
 Rust port of [`conedevelopment/blade-filters`](https://github.com/conedevelopment/blade-filters): pipe filters inside Blade echoes, such as `{{ $name | upper }}`, with built-in and custom filters, for [oxblade](https://github.com/bowerbird-si/oxblade), the Blade template engine for Laravel for Rust. A regular echo may carry a chain of filters after its value: `{{ '  jane ' | trim | ucfirst }}` prints `Jane`, and `{{ $price | currency:'EUR' }}` prints `EUR 17.99`. It is for templates that move from Laravel's Blade to oxblade and use pipe filters, and gives the same output as the PHP package, checked against cases that PHP itself renders.
@@ -10,7 +10,7 @@ Rust port of [`conedevelopment/blade-filters`](https://github.com/conedevelopmen
 
 ```toml
 [dependencies]
-oxblade-filters = { git = "https://github.com/bowerbird-si/oxblade-filters" }
+oxblade-filters = "0.1"
 oxblade = "0.5"
 ```
 
@@ -164,7 +164,7 @@ Add the crate and the engine:
 
 ```toml
 [dependencies]
-oxblade-filters = { git = "https://github.com/bowerbird-si/oxblade-filters" }
+oxblade-filters = "0.1"
 oxblade = "0.5"
 ```
 
@@ -175,7 +175,7 @@ In a Laravel for Rust application, turn on the `laravel` feature:
 
 ```toml
 [dependencies]
-oxblade-filters = { git = "https://github.com/bowerbird-si/oxblade-filters", features = ["laravel"] }
+oxblade-filters = { version = "0.1", features = ["laravel"] }
 oxblade-laravel = "0.5"
 laravel-rust = { version = "0.2", default-features = false }
 ```
@@ -248,6 +248,6 @@ licensed. Its licence notice is in [NOTICE](NOTICE). Built on [oxblade](https://
 
 ## Status and licence
 
-Not released yet; the first release is 0.1.0. Maintenance is active. See the [MIT licence](LICENSE).
+Version 0.1.0 is the current alpha release. Maintenance is active. See the [MIT licence](LICENSE).
 
 Community package, not affiliated with Laravel.
