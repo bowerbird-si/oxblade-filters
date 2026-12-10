@@ -1,6 +1,6 @@
 # oxblade-filters
 
-oxblade-filters adds pipe filters to the echoes of oxblade, the Blade template engine for Laravel for Rust: `{{ ' jane ' | trim | ucfirst }}` prints `Jane`, and a filter can take arguments.
+Pipe filters for oxblade echoes (`{{ ' jane ' | trim | ucfirst }}`), ported from `conedevelopment/blade-filters`.
 
 It is a Rust port of [`conedevelopment/blade-filters`](https://github.com/conedevelopment/blade-filters) v1.2.0
 for [oxblade](https://github.com/bowerbird-si/oxblade). Templates use Blade markup with Rust-style

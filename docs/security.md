@@ -1,6 +1,6 @@
 # Security
 
-oxblade-filters reads template source when a template compiles and passes view data through filters when it renders. This page says what it enforces, what it does not, and what your application must still do.
+Compile-time rewriting, HTML escaping, filter bounds and application responsibilities in oxblade-filters.
 
 The model follows [oxblade's](https://github.com/bowerbird-si/oxblade/blob/main/design/threat-model.md):
 templates are code, view data is untrusted, and the engine is no sandbox for template authors. The

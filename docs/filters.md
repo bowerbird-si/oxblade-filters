@@ -1,6 +1,6 @@
 # Pipe filters
 
-A pipe after the value of an echo applies a filter to it: `{{ name | trim | ucfirst }}`. This page lists what you can write after a pipe, which filters are built in, and how to add your own.
+Pipe syntax (`{{ name | trim | ucfirst }}`), built-in filters, argument rules and custom filter registration.
 
 ## The syntax
 

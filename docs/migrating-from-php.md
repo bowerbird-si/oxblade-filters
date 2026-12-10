@@ -4,6 +4,18 @@ This page lists what conedevelopment/blade-filters offers in PHP, its equivalent
 
 ## PHP and Rust side by side
 
+Chained pipe filters keep the same syntax across PHP Blade and oxblade, dropping `$` on variables:
+
+```blade
+{{-- PHP Blade (conedevelopment/blade-filters) --}}
+{{ $name | trim | upper | limit:20 }}
+```
+
+```blade
+{{-- oxblade (oxblade-filters) --}}
+{{ name | trim | upper | limit:20 }}
+```
+
 | PHP | Rust |
 | --- | --- |
 | `{{ $name | trim \| upper }}` in a Blade view | The same in an oxblade view (`.blade.html`), with `name` for `$name` |
