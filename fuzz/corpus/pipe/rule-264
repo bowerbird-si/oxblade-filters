@@ -1,0 +1,1 @@
+match v { A | B => 1 } | upper

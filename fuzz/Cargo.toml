@@ -1,0 +1,21 @@
+[package]
+name = "oxblade-filters-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+
+[dependencies]
+libfuzzer-sys = "0.4"
+oxblade-filters = { path = "../crates/oxblade-filters", default-features = false }
+
+[[bin]]
+name = "pipe"
+path = "fuzz_targets/pipe.rs"
+test = false
+doc = false
+bench = false

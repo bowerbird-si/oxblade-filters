@@ -1,0 +1,1 @@
+'abcdef' | substr:$n, $n
