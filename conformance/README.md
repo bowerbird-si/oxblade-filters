@@ -36,7 +36,9 @@ filters and the compiler transform run under the same application, which supplie
 warnings and notices become exceptions, as they do in a Laravel application, and deprecations are ignored.
 
 The environment is fixed: UTC, locale `C`, `precision` 14, English, and a clock frozen at
-`2026-12-04 10:00:00 UTC`.
+`2026-12-04 10:00:00 UTC`. The image that regenerates the fixtures installs `intl`, which is not in it
+by default, because `Str::plural` needs it to put a count in front of its result. A local PHP needs the
+same extension to give the same bytes.
 
 ## Cases
 

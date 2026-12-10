@@ -19,7 +19,8 @@ php = "8.4"
 "laravel/framework" = "v12.75.0"
 
 [regenerate]
-setup = "install-php-extensions @composer >/dev/null"
+# `intl` is not in the image, and `Str::plural` with a count in front of it needs it (`Number::format`).
+setup = "install-php-extensions intl @composer >/dev/null"
 command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 hand_maintained = ["conformance/fixtures/differences.json"]
@@ -837,14 +838,14 @@ tests = [
 id = "compiler.order"
 upstream = "the extension runs where Blade runs extensions: after raw blocks are stored, comments removed and component tags compiled, before echoes and statements"
 status = "diverged"
-reason = "The engine hands the transform the echoes of template text and of component attribute values, with Blade comments removed, before it parses them. PHP's extension runs on other text: after it stored raw blocks and removed comments, but before it compiled component tags. So PHP also rewrites the text inside a stored comment or `@verbatim` block and inside a directive's arguments, and never a component attribute. The rendered output differs for a component attribute, which is filtered here, and for an echo inside directive arguments, which is left alone here; both are recorded."
+reason = "The engine hands the transform the echoes of template text and of component attribute values, with Blade comments removed, before it parses them. PHP's extension runs on other text: after Blade stored raw blocks, removed comments and compiled component tags, it runs on each piece of inline HTML that is left, before the statements and echoes there are compiled. So it never sees a component attribute, whose echo Blade has already turned into PHP, and it does see the text inside a directive's arguments. The rendered output differs for a component attribute, which is filtered here and not in PHP, and for an echo inside a directive's arguments, which is left alone here; both are recorded."
 core = true
 tests = [
   "crates/oxblade-filters/tests/conformance.rs::compile_group",
   "crates/oxblade-filters/tests/conformance.rs::echo_group",
   "conformance/cases/compile.json#transform-raw-echo-untouched",
   "conformance/cases/compile.json#transform-escaped-echo-untouched",
-  "conformance/cases/compile.json#transform-comment",
+  "conformance/cases/compile.json#transform-escaped-directive-argument",
   "conformance/cases/echo.json#context-component-attribute",
   "conformance/cases/echo.json#context-directive-argument",
 ]
