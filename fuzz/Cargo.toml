@@ -11,7 +11,7 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "0.4"
-oxblade = "0.5.2"
+oxblade = "0.6"
 oxblade-filters = { path = "../crates/oxblade-filters", default-features = false, features = ["blade"] }
 
 [[bin]]

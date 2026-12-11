@@ -6,6 +6,36 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-11
+
+Requires `oxblade` 0.6, and with the `laravel` feature requires `oxblade-laravel` 0.6 and `laravel-rust` 0.3.
+
+### Changed
+
+- **Breaking:** requires `oxblade` 0.6, `oxblade-laravel` 0.6 and `laravel-rust` 0.3 (were 0.5, 0.5 and 0.2).
+
+### Migration from 0.1
+
+Update the dependencies in `Cargo.toml`. Keep any existing feature flags (such as `features = ["laravel"]`):
+
+Before
+
+```toml
+[dependencies]
+oxblade = "0.5"
+oxblade-filters = "0.1"
+```
+
+After
+
+```toml
+[dependencies]
+oxblade = "0.6"
+oxblade-filters = "0.2"
+```
+
+Applications using the `laravel` feature must also upgrade `laravel-rust` to `0.3` and `oxblade-laravel` to `0.6`. No changes to filter registration, templates or `FiltersServiceProvider` are needed.
+
 ## [0.1.0] - 2026-12-10
 
 ### Added

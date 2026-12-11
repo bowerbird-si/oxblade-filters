@@ -8,9 +8,9 @@ Turn on the `laravel` feature:
 
 ```toml
 [dependencies]
-oxblade-filters = { version = "0.1", features = ["laravel"] }
-oxblade-laravel = "0.5"
-laravel-rust = { version = "0.2", default-features = false }
+oxblade-filters = { version = "0.2", features = ["laravel"] }
+oxblade-laravel = "0.6"
+laravel-rust = { version = "0.3", default-features = false }
 ```
 
 Add `FiltersServiceProvider` next to `BladeServiceProvider`. Laravel for Rust has no package discovery,

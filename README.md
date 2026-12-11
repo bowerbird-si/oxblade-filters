@@ -10,8 +10,8 @@ Rust port of [`conedevelopment/blade-filters`](https://github.com/conedevelopmen
 
 ```toml
 [dependencies]
-oxblade-filters = "0.1"
-oxblade = "0.5"
+oxblade-filters = "0.2"
+oxblade = "0.6"
 ```
 
 ```rust
@@ -172,8 +172,8 @@ Add the crate and the engine:
 
 ```toml
 [dependencies]
-oxblade-filters = "0.1"
-oxblade = "0.5"
+oxblade-filters = "0.2"
+oxblade = "0.6"
 ```
 
 Then call `oxblade_filters::blade::register` on your `oxblade::engine::EnvironmentBuilder`, with the
@@ -183,9 +183,9 @@ In a Laravel for Rust application, turn on the `laravel` feature:
 
 ```toml
 [dependencies]
-oxblade-filters = { version = "0.1", features = ["laravel"] }
-oxblade-laravel = "0.5"
-laravel-rust = { version = "0.2", default-features = false }
+oxblade-filters = { version = "0.2", features = ["laravel"] }
+oxblade-laravel = "0.6"
+laravel-rust = { version = "0.3", default-features = false }
 ```
 
 and add the provider next to oxblade-laravel's:
@@ -224,10 +224,10 @@ filter, the Laravel setup, and how to move a template from PHP.
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `oxblade-filters` | `laravel-rust` 0.2 | 0.2.0 | 0.2.0 | 1.99 |
+| `oxblade-filters` | `laravel-rust` 0.3 | 0.3.0 | 0.3.0 | 1.99 |
 <!-- /kit:compatibility -->
 
-It needs `oxblade` 0.5 and, with the `laravel` feature, `oxblade-laravel` 0.5. Rust edition 2024.
+It needs `oxblade` 0.6 and, with the `laravel` feature, `oxblade-laravel` 0.6. Rust edition 2024.
 
 <!-- kit:counts -->
 54 tests · 546 PHP fixtures · 2 fuzz targets (counted by `kit readme`)
@@ -256,6 +256,6 @@ licensed. Its licence notice is in [NOTICE](NOTICE). Built on [oxblade](https://
 
 ## Status and licence
 
-Version 0.1.0 is the current alpha release. Maintenance is active. See the [MIT licence](LICENSE).
+Version 0.2.0 is the current alpha release. Maintenance is active. See the [MIT licence](LICENSE).
 
 Community package, not affiliated with Laravel.
