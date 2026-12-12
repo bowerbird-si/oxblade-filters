@@ -556,42 +556,7 @@ pub(crate) fn typed_ints(method: &str) -> &'static [usize] {
 mod tests {
     use oxblade::value::{Arg, Value};
 
-    use super::{NOT_FILTERS, STR_FILTERS, find, fold};
-
-    /// The oracle's list of the static methods of `Str` at the pinned release, with their parameters.
-    const ORACLE: &str = include_str!("../../../conformance/fixtures/str-methods.json");
-
-    fn methods() -> Vec<String> {
-        let oracle: serde_json::Value = serde_json::from_str(ORACLE).unwrap();
-        oracle["methods"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|method| method["name"].as_str().unwrap().to_owned())
-            .collect()
-    }
-
-    #[test]
-    fn every_str_method_is_a_filter_or_is_refused_with_a_reason() {
-        let methods = methods();
-        let unlisted: Vec<&String> = methods
-            .iter()
-            .filter(|name| find(name).is_none() && !NOT_FILTERS.iter().any(|(refused, _)| refused == name))
-            .collect();
-        assert!(
-            unlisted.is_empty(),
-            "neither a filter nor refused with a reason: {unlisted:?}"
-        );
-
-        let named = |name: &str| methods.iter().any(|method| method == name);
-        for method in STR_FILTERS {
-            assert!(named(method.php), "{} is not a `Str` method", method.php);
-        }
-        for (name, reason) in NOT_FILTERS {
-            assert!(named(name), "{name} is not a `Str` method");
-            assert!(!reason.is_empty(), "{name} is refused without a reason");
-        }
-    }
+    use super::{STR_FILTERS, find, fold};
 
     #[test]
     fn every_filter_names_a_function_the_engine_provides() {
@@ -623,32 +588,6 @@ mod tests {
                 "{} is listed twice",
                 method.php
             );
-        }
-    }
-
-    #[test]
-    fn the_typed_parameters_are_the_ones_the_oracle_lists() {
-        let oracle: serde_json::Value = serde_json::from_str(ORACLE).unwrap();
-        for method in oracle["methods"].as_array().unwrap() {
-            let name = method["name"].as_str().unwrap();
-            if find(name).is_none() {
-                continue;
-            }
-            let first = &method["parameters"][0]["type"];
-            assert_eq!(
-                super::typed_text(name),
-                first == "string",
-                "{name}: first parameter"
-            );
-            let ints: Vec<usize> = method["parameters"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .enumerate()
-                .filter(|(_, parameter)| parameter["type"] == "int")
-                .map(|(position, _)| position)
-                .collect();
-            assert_eq!(super::typed_ints(name), ints.as_slice(), "{name}: int parameters");
         }
     }
 }

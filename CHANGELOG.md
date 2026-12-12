@@ -6,6 +6,15 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-12
+
+### Fixed
+
+- Allow custom filters named `if`, `match`, `as`, `in` and `else` in pipe chains.
+- Keep PHP fixture checks outside the packaged crate so its unit tests compile after packaging.
+- Verify lowered pipe calls and distinguish filter error variants in parity tests.
+- Upgrade the package kit to 0.3.20.
+
 ## [0.2.0] - 2026-12-11
 
 Requires `oxblade` 0.6, and with the `laravel` feature requires `oxblade-laravel` 0.6 and `laravel-rust` 0.3.

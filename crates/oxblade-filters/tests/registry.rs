@@ -426,3 +426,17 @@ fn an_echo_inside_directive_arguments_is_left_alone() {
     assert_eq!(page("{ 'k': str::upper('a') }").unwrap(), "[A]");
     assert_ne!(page("{ 'k': 'a' | upper }").unwrap_err().kind, ErrorKind::Render);
 }
+
+#[test]
+fn expression_keywords_can_name_filters_in_a_chain() {
+    let mut filters = Filters::new();
+    for keyword in ["if", "match", "as", "in", "else"] {
+        filters.register(keyword, wrap).unwrap();
+    }
+    for keyword in ["if", "match", "as", "in", "else"] {
+        let template = format!("{{{{ 'abc' | /* alias */ {keyword} | upper }}}}");
+        assert_eq!(render(&filters, &template).unwrap(), "[ABC]", "{keyword}");
+        let template = format!("{{{{ 'abc' | {keyword}:'(', ')' | upper }}}}");
+        assert_eq!(render(&filters, &template).unwrap(), "(ABC)", "{keyword}");
+    }
+}

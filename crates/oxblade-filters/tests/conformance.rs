@@ -235,6 +235,7 @@ enum Port {
         phase: String,
         #[serde(default)]
         message: Option<String>,
+        variant: Option<FilterError>,
     },
     Count {
         count: usize,
@@ -253,12 +254,38 @@ struct Difference {
     reason: String,
 }
 
+/// The registry's errors become engine diagnostics, which retain the filter name or argument prefix.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+enum FilterError {
+    MissingFilter,
+    Argument,
+}
+
+impl FilterError {
+    fn of(phase: &str, message: &str) -> Option<Self> {
+        let message = message.split_once(" at ").map_or(message, |(reason, _)| reason);
+        match phase {
+            "Render" if message.starts_with("filter `") => Some(Self::Argument),
+            "Render"
+                if !message.is_empty() && message.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') =>
+            {
+                Some(Self::MissingFilter)
+            }
+            _ => None,
+        }
+    }
+}
+
 /// What the port produced for a case.
 #[derive(Debug, PartialEq)]
 enum Outcome {
     Text(String),
     Value(Json),
-    Error { phase: String, message: Option<String> },
+    Error {
+        phase: String,
+        message: Option<String>,
+        variant: Option<FilterError>,
+    },
     Count(usize),
 }
 
@@ -267,10 +294,16 @@ impl Outcome {
         match result {
             Ok(Value::Str(text)) | Ok(Value::Html(text)) => Self::Text(text.into_owned()),
             Ok(value) => Self::Value(as_json(&value)),
-            Err(error) => Self::Error {
-                phase: format!("{:?}", error.kind),
-                message: Some(error.to_string()),
-            },
+            Err(error) => {
+                let phase = format!("{:?}", error.kind);
+                let message = error.to_string();
+                let variant = FilterError::of(&phase, &message);
+                Self::Error {
+                    phase,
+                    message: Some(message),
+                    variant,
+                }
+            }
         }
     }
 
@@ -501,15 +534,33 @@ fn check(
             let expected = match port {
                 Port::Text { text } => Outcome::Text(text.clone()),
                 Port::Value { value } => Outcome::Value(value.clone()),
-                Port::Error { phase, message } => Outcome::Error {
+                Port::Error {
+                    phase,
+                    message,
+                    variant,
+                } => Outcome::Error {
                     phase: phase.clone(),
                     message: message.clone(),
+                    variant: *variant,
                 },
                 Port::Count { count } => Outcome::Count(*count),
             };
             let same = match (&expected, actual) {
-                (Outcome::Error { phase, message: None }, outcome) => {
-                    matches!(outcome, Outcome::Error { phase: actual, .. } if actual == phase)
+                (
+                    Outcome::Error {
+                        phase,
+                        message,
+                        variant,
+                    },
+                    Outcome::Error {
+                        phase: actual_phase,
+                        message: actual_message,
+                        variant: actual_variant,
+                    },
+                ) => {
+                    phase == actual_phase
+                        && message.as_ref().is_none_or(|_| message == actual_message)
+                        && variant.is_none_or(|variant| Some(variant) == *actual_variant)
                 }
                 _ => &expected == actual,
             };
@@ -616,7 +667,7 @@ fn a_missing_filter_is_a_render_error_that_names_the_filter() {
                     class: "MissingBladeFilterException".to_owned(),
                 })
             {
-                let Some(Outcome::Error { phase, message }) = direct(group, case) else {
+                let Some(Outcome::Error { phase, message, .. }) = direct(group, case) else {
                     panic!("{}#{}: the port did not fail", group.name(), case.id)
                 };
                 assert_eq!(phase, "Render", "{}#{}", group.name(), case.id);
@@ -641,6 +692,80 @@ fn every_difference_names_a_case() {
                 "differences.json names {name}#{case}, which has no case"
             );
             assert!(!entry.reason.trim().is_empty(), "{name}#{case} has no reason");
+        }
+    }
+}
+
+// Inspect the same private table as the registry without exporting it from the crate.
+#[allow(dead_code)]
+#[path = "../src/str_filters.rs"]
+mod str_filters;
+
+mod str_methods {
+    use super::str_filters::{self, NOT_FILTERS, STR_FILTERS, find};
+
+    /// The oracle's list of the static methods of `Str` at the pinned release, with their parameters.
+    const ORACLE: &str = include_str!("../../../conformance/fixtures/str-methods.json");
+
+    fn methods() -> Vec<String> {
+        let oracle: serde_json::Value = serde_json::from_str(ORACLE).unwrap();
+        oracle["methods"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|method| method["name"].as_str().unwrap().to_owned())
+            .collect()
+    }
+
+    #[test]
+    fn every_str_method_is_a_filter_or_is_refused_with_a_reason() {
+        let methods = methods();
+        let unlisted: Vec<&String> = methods
+            .iter()
+            .filter(|name| find(name).is_none() && !NOT_FILTERS.iter().any(|(refused, _)| refused == name))
+            .collect();
+        assert!(
+            unlisted.is_empty(),
+            "neither a filter nor refused with a reason: {unlisted:?}"
+        );
+
+        let named = |name: &str| methods.iter().any(|method| method == name);
+        for method in STR_FILTERS {
+            assert!(named(method.php), "{} is not a `Str` method", method.php);
+        }
+        for (name, reason) in NOT_FILTERS {
+            assert!(named(name), "{name} is not a `Str` method");
+            assert!(!reason.is_empty(), "{name} is refused without a reason");
+        }
+    }
+
+    #[test]
+    fn the_typed_parameters_are_the_ones_the_oracle_lists() {
+        let oracle: serde_json::Value = serde_json::from_str(ORACLE).unwrap();
+        for method in oracle["methods"].as_array().unwrap() {
+            let name = method["name"].as_str().unwrap();
+            if find(name).is_none() {
+                continue;
+            }
+            let first = &method["parameters"][0]["type"];
+            assert_eq!(
+                str_filters::typed_text(name),
+                first == "string",
+                "{name}: first parameter"
+            );
+            let ints: Vec<usize> = method["parameters"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .enumerate()
+                .filter(|(_, parameter)| parameter["type"] == "int")
+                .map(|(position, _)| position)
+                .collect();
+            assert_eq!(
+                str_filters::typed_ints(name),
+                ints.as_slice(),
+                "{name}: int parameters"
+            );
         }
     }
 }

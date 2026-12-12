@@ -737,7 +737,7 @@ upstream = "every other Str method that reads its value: the rest of the string 
 status = "covered"
 tests = [
   "crates/oxblade-filters/src/str_filters.rs::every_filter_names_a_function_the_engine_provides",
-  "crates/oxblade-filters/src/str_filters.rs::the_typed_parameters_are_the_ones_the_oracle_lists",
+  "crates/oxblade-filters/tests/conformance.rs::the_typed_parameters_are_the_ones_the_oracle_lists",
   "crates/oxblade-filters/tests/conformance.rs::str_group",
   "conformance/cases/str.json#afterLast",
   "conformance/cases/str.json#replace-value-is-the-search",
@@ -751,7 +751,7 @@ upstream = "the Str methods that are no filter: the macro plumbing, the factorie
 status = "diverged"
 reason = "PHP calls `Str::random`, `Str::uuid` and the like when a template names them, and runs `flushMacros` from a template. The port offers only the methods that read their value: these names are a missing filter whose help says why, because a template cannot change the registry and a helper has no clock or randomness to draw on."
 tests = [
-  "crates/oxblade-filters/src/str_filters.rs::every_str_method_is_a_filter_or_is_refused_with_a_reason",
+  "crates/oxblade-filters/tests/conformance.rs::every_str_method_is_a_filter_or_is_refused_with_a_reason",
   "crates/oxblade-filters/tests/registry.rs::a_str_method_that_is_no_filter_says_why",
   "conformance/cases/str.json#private-toStringOr",
 ]

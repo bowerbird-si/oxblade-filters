@@ -230,7 +230,7 @@ filter, the Laravel setup, and how to move a template from PHP.
 It needs `oxblade` 0.6 and, with the `laravel` feature, `oxblade-laravel` 0.6. Rust edition 2024.
 
 <!-- kit:counts -->
-54 tests · 546 PHP fixtures · 2 fuzz targets (counted by `kit readme`)
+55 tests · 546 PHP fixtures · 2 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->
@@ -256,6 +256,6 @@ licensed. Its licence notice is in [NOTICE](NOTICE). Built on [oxblade](https://
 
 ## Status and licence
 
-Version 0.2.0 is the current alpha release. Maintenance is active. See the [MIT licence](LICENSE).
+This package is in alpha and actively maintained. See the [MIT licence](LICENSE).
 
 Community package, not affiliated with Laravel.

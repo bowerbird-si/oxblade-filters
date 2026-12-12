@@ -209,6 +209,7 @@ struct Lexer<'a> {
     /// Whether the last token ends an expression.
     complete: bool,
     pipes: Vec<usize>,
+    expects_filter_name: bool,
 }
 
 impl<'a> Lexer<'a> {
@@ -219,6 +220,7 @@ impl<'a> Lexer<'a> {
             depth: 0,
             complete: false,
             pipes: Vec::new(),
+            expects_filter_name: false,
         }
     }
 
@@ -231,7 +233,7 @@ impl<'a> Lexer<'a> {
     fn next(&mut self) -> Option<Token> {
         let byte = *self.source.as_bytes().get(self.at)?;
         let rest = &self.source.as_bytes()[self.at..];
-        let token = match byte {
+        match byte {
             b' ' | b'\t' | b'\n' | b'\r' => {
                 self.at += 1;
                 return Some(Token::Other);
@@ -244,6 +246,10 @@ impl<'a> Lexer<'a> {
                 self.at += 2 + self.source[self.at + 2..].find("*/")? + 2;
                 return Some(Token::Other);
             }
+            _ => {}
+        }
+        let filter_name = std::mem::take(&mut self.expects_filter_name);
+        let token = match byte {
             b'\'' | b'"' => {
                 self.after_string()?;
                 self.complete = true;
@@ -278,7 +284,7 @@ impl<'a> Lexer<'a> {
             }
             _ if identifier_start(byte) => {
                 let start = self.at;
-                self.word();
+                self.word(filter_name);
                 Token::Word { start, end: self.at }
             }
             _ => {
@@ -295,6 +301,7 @@ impl<'a> Lexer<'a> {
         let doubled = self.source.as_bytes().get(self.at + 1) == Some(&b'|');
         if self.complete && self.depth == 0 && !doubled {
             self.pipes.push(self.at);
+            self.expects_filter_name = true;
             self.at += 1;
         } else if !self.complete && !doubled {
             // An expression is expected: the bar opens a closure's parameters.
@@ -340,7 +347,7 @@ impl<'a> Lexer<'a> {
 
     /// Reads a word: an identifier, a raw identifier or a number. A non-ASCII character that starts no
     /// word, such as a no-break space, is one token, after which an expression is expected.
-    fn word(&mut self) {
+    fn word(&mut self, filter_name: bool) {
         let start = self.at;
         if self.source[start..].starts_with("r#") {
             self.at += 2;
@@ -356,10 +363,11 @@ impl<'a> Lexer<'a> {
             return;
         }
         // After these keywords an expression follows, and a `|` there starts a closure.
-        self.complete = !matches!(
-            &self.source[start..self.at],
-            "as" | "else" | "if" | "in" | "match"
-        );
+        self.complete = filter_name
+            || !matches!(
+                &self.source[start..self.at],
+                "as" | "else" | "if" | "in" | "match"
+            );
     }
 
     /// Skips a quoted string; `None` when it never ends.

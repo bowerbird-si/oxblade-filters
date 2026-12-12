@@ -179,7 +179,7 @@
     },
     "bitwise-variable-filter-name": {
       "php": {"kind": "text", "text": "a"},
-      "rust": {"kind": "error", "phase": "Render"},
+      "rust": {"kind": "error", "phase": "Render", "variant": "MissingFilter"},
       "reason": "PHP builds a call whose filter is named by `$y`, so `trim` runs. The port takes `y` for the filter name itself and fails at render time, because no filter has it."
     },
     "closure-arguments": {
@@ -189,7 +189,7 @@
     },
     "closure-then-filter": {
       "php": {"kind": "error", "class": "ParseError"},
-      "rust": {"kind": "error", "phase": "Render"},
+      "rust": {"kind": "error", "phase": "Render", "variant": "Argument"},
       "reason": "PHP makes `x`, `x + 1` and `upper` into filters; Blade then fails to parse the result. The port reads a closure and passes it to `upper`, which refuses it."
     },
     "context-closing-braces-inside-string": {
@@ -279,7 +279,7 @@
     },
     "macro-flush-from-template": {
       "php": {"kind": "text", "text": "1||"},
-      "rust": {"kind": "error", "phase": "Render"},
+      "rust": {"kind": "error", "phase": "Render", "variant": "MissingFilter"},
       "reason": "PHP lets a template empty the registry while the page renders. The port has no such filter: the name is a missing filter, because a template cannot change the registry."
     },
     "macro-has-macro-non-string-value": {
@@ -294,7 +294,7 @@
     },
     "macro-mixin-from-template": {
       "php": {"kind": "error", "class": "ReflectionException"},
-      "rust": {"kind": "error", "phase": "Render"},
+      "rust": {"kind": "error", "phase": "Render", "variant": "MissingFilter"},
       "reason": "PHP calls `BladeFilters::mixin` with the echo's value and fails on the class name. The port has no such filter: the name is a missing filter, because a template cannot change the registry."
     },
     "or-or-before-filter-name": {
@@ -393,12 +393,12 @@
   "resolve": {
     "resolve-base-call-static-macro": {
       "php": {"kind": "text", "text": "hi!"},
-      "rust": {"kind": "error", "phase": "Render"},
+      "rust": {"kind": "error", "phase": "Render", "variant": "MissingFilter"},
       "reason": "PHP's `__baseCallStatic` runs a macro without falling back to `Str`. The port has one resolution, `Filters::apply`, which does not know the name and reports a missing filter."
     },
     "resolve-base-call-static-missing": {
       "php": {"kind": "error", "class": "BadMethodCallException"},
-      "rust": {"kind": "error", "phase": "Render"},
+      "rust": {"kind": "error", "phase": "Render", "variant": "MissingFilter"},
       "reason": "PHP's `__baseCallStatic` throws `BadMethodCallException`. The port reports a missing filter: a render error that names it."
     }
   },
@@ -410,7 +410,7 @@
     },
     "private-toStringOr": {
       "php": {"kind": "error", "class": "BadMethodCallException"},
-      "rust": {"kind": "error", "phase": "Render"},
+      "rust": {"kind": "error", "phase": "Render", "variant": "MissingFilter"},
       "reason": "PHP throws `BadMethodCallException`, because `Str::toStringOr` is private. The port reports a missing filter: a render error that names it."
     }
   }
