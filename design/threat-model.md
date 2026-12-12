@@ -34,11 +34,12 @@ Each line names the test or the fuzz target that pins it.
    helper names, a quoted copy of each filter name, and the punctuation of the calls, and nothing else.
    A test compares every byte of the lowered source with what it expects on a grid of values, filters
    and arguments (`crates/oxblade-filters/tests/pipe.rs::the_lowering_is_exact_on_generated_chains`).
-   The fuzz target checks less and on more: on a source without a comment marker, the characters of the
-   lowered source and of the input are the same and in the same order once the bars, the colons, the
-   punctuation and the blanks are removed from both, and the lowered source has two more quotes per
-   filter (`fuzz/fuzz_targets/pipe.rs`). That comparison cannot tell a blank inside a string from one
-   outside it, which is what the grid test is for.
+   The fuzz target checks both arbitrary inputs and fuzz-driven generated chains (`fuzz/fuzz_targets/pipe.rs`):
+   for arbitrary input that parses after lowering, it verifies the nested `oxblade_filters::echo` /
+   `oxblade_filters::pipe` call AST, bounded output growth, and valid ASCII filter names even in the presence
+   of comments; for fuzz-driven generated chains containing arbitrary escaped string literals, keyword filter
+   names, comments, and 0–2 arguments per stage, it asserts exact byte-for-byte lowering equality and checks
+   every filter name and argument count in the parsed AST.
 4. **A filter returns plain text unless application code says otherwise.** The built-ins and the engine's
    `str::` functions return strings, numbers or booleans, which the echo escapes; `markdown` returns its
    HTML as text, as PHP does (`conformance/cases/echo.json#str-markdown-echo`). A custom filter is

@@ -1,4 +1,5 @@
-//! Check the helper call structure of lowered echoes, including comments and quoted pipe markers.
+//! Check the helper call structure of lowered echoes on arbitrary input and exact lowering on
+//! fuzz-driven chains with known filter names, arguments, comments, and quoted pipe markers.
 
 #![no_main]
 
@@ -12,6 +13,20 @@ use oxblade_filters::pipe::rewrite;
 
 const ECHO: &str = "oxblade_filters::echo(";
 const PIPE: &str = "oxblade_filters::pipe(";
+
+const FILTER_NAMES: &[&str] = &[
+    "upper",
+    "lower",
+    "if",
+    "in",
+    "for",
+    "else",
+    "match",
+    "substr",
+    "replace",
+    "default",
+    "custom_1",
+];
 
 fn structure(input: &str, lowered: &str) {
     let mut tail = lowered.strip_prefix(ECHO).expect("outer echo helper");
@@ -60,6 +75,91 @@ fn structure(input: &str, lowered: &str) {
     }
 }
 
+fn escape_single_quoted(raw: &str) -> String {
+    raw.replace('\\', "\\\\").replace('\'', "\\'")
+}
+
+fn check_exact_generated_chain(input: &str) {
+    let bytes = input.as_bytes();
+    let value = escape_single_quoted(input);
+    let stages = usize::from(bytes.first().copied().unwrap_or(1) % 6) + 1;
+
+    let mut source = format!("'{value}'");
+    let mut expected = format!("('{value}')");
+    let mut expected_stages: Vec<(&str, usize)> = Vec::with_capacity(stages);
+
+    for stage in 0..stages {
+        let b0 = bytes.get(stage * 3 + 1).copied().unwrap_or(stage as u8);
+        let b1 = bytes.get(stage * 3 + 2).copied().unwrap_or(stage as u8);
+        let b2 = bytes.get(stage * 3 + 3).copied().unwrap_or(stage as u8);
+
+        let name = FILTER_NAMES[usize::from(b0) % FILTER_NAMES.len()];
+        let arg_count = usize::from(b1 % 3);
+        let comment = match b2 % 3 {
+            0 => "",
+            1 => " /* | : , */ ",
+            _ => " // | : ,\n ",
+        };
+
+        let mut args = Vec::with_capacity(arg_count);
+        for arg_idx in 0..arg_count {
+            let selector = (b2.wrapping_add(arg_idx as u8)) % 4;
+            let arg = match selector {
+                0 => format!("{}", u32::from(b0) + arg_idx as u32),
+                1 => {
+                    let slice: String = input.chars().take(16).collect();
+                    format!("'{}'", escape_single_quoted(&slice))
+                }
+                2 => "'a | b : c, d'".to_owned(),
+                _ => format!("({} + {})", u32::from(b1), arg_idx + 1),
+            };
+            args.push(arg);
+        }
+
+        source.push_str(" |");
+        source.push_str(comment);
+        source.push_str(name);
+        if !args.is_empty() {
+            source.push_str(": ");
+            source.push_str(&args.join(", "));
+        }
+
+        let helper = if stage + 1 == stages { ECHO } else { PIPE };
+        if args.is_empty() {
+            expected = format!("{helper}{expected}, \"{name}\")");
+        } else {
+            expected = format!("{helper}{expected}, \"{name}\", {})", args.join(", "));
+        }
+        expected_stages.push((name, arg_count));
+    }
+
+    let lowered = rewrite(&source)
+        .expect("valid generated chain must rewrite")
+        .expect("generated chain must produce lowered expression");
+    assert_eq!(lowered, expected, "exact mismatch for source: {source:?}");
+    structure(&source, &lowered);
+
+    // Independently verify every filter name and exact argument count in the parsed AST.
+    let span = Span::new(FileId(0), 0, lowered.len() as u32);
+    let expr = parse_expression(&lowered, span).expect("lowered generated chain must parse");
+    let mut call = &expr;
+    for (expected_name, expected_args) in expected_stages.into_iter().rev() {
+        let ExprKind::Call { args, .. } = &call.kind else {
+            panic!("expected call for filter {expected_name:?}");
+        };
+        let ExprKind::Literal(Literal::String(name)) = &args.values[1].kind else {
+            panic!("expected literal filter name");
+        };
+        assert_eq!(name.as_str(), expected_name);
+        assert_eq!(
+            args.values.len(),
+            2 + expected_args,
+            "argument count mismatch for {expected_name:?} in {lowered:?}"
+        );
+        call = &args.values[0];
+    }
+}
+
 fuzz_target!(|input: &str| {
     if input.len() > 8192 {
         return;
@@ -68,10 +168,5 @@ fuzz_target!(|input: &str| {
         structure(input, &lowered);
     }
 
-    // Treat the bytes as a literal too, so arbitrary content reaches the lowering in a valid chain.
-    let value = input.replace('\\', "\\\\").replace('\'', "\\'");
-    let source = format!("'{value}' | /* | */ if // |\n | upper");
-    let lowered = rewrite(&source).unwrap().unwrap();
-    assert_eq!(lowered, format!("{ECHO}{PIPE}('{value}'), \"if\"), \"upper\")"));
-    structure(&source, &lowered);
+    check_exact_generated_chain(input);
 });
