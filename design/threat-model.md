@@ -119,5 +119,5 @@ place; the names are documented as reserved:
 - Sanitizing URLs, CSS, JavaScript and attribute values as output contexts. `purify`
   sanitizes HTML element bodies.
 - Untrusted template authors: a template can already call any registered helper and read every value.
-- The PHP package's own regular expressions: they are not used. The fixtures show where they mis-parse,
-  and the port does not reproduce those cases.
+- Regular-expression echo rewriting: this package parses echo expressions lexically with a
+  hand-written scanner rather than regular expressions.

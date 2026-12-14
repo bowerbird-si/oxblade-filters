@@ -77,10 +77,11 @@ Add `laravel_rust_purifier::PurifierServiceProvider` alongside `FiltersServicePr
 <div>{{ comment | purify:'comments' }}</div>
 ```
 
-The second echo requires a configured `comments` profile. A missing or failed purifier service
-causes `purify` to fail at render time. To use the packaged standalone sanitizer within Laravel,
-enable `laravel` and `purifier` without `laravel-purifier`. See [HTML purification and
-output contexts](security.md#html-purification).
+The second echo requires a configured `comments` profile. An invalid `PurifierConfig` aborts
+application boot when `PurifierServiceProvider` initializes; if the `Purifier` binding is absent or
+unavailable at render time, `purify` fails closed with a render error. To use the packaged
+standalone sanitizer within Laravel, enable `laravel` and `purifier` without `laravel-purifier`.
+See [HTML purification and output contexts](security.md#html-purification).
 
 ## The checker
 
