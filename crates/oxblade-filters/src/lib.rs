@@ -6,6 +6,9 @@
 //! render time. A filter name resolves to one of the seven built-ins, to a custom filter registered on
 //! [`Filters`], or to a `Str` method the engine provides, in that order.
 //!
+//! Enable `purifier` to sanitize rich HTML in an element body with `{{ body | purify }}`.
+//! Enable `laravel-purifier` to use the purifier service configured in a Laravel application.
+//!
 //! Upstream: <https://github.com/conedevelopment/blade-filters>
 
 #![forbid(unsafe_code)]
@@ -31,6 +34,8 @@ pub use pipe::rewrite;
 
 #[cfg(feature = "laravel")]
 mod laravel;
+#[cfg(feature = "purifier")]
+mod purifier;
 #[cfg(feature = "blade")]
 mod registry;
 

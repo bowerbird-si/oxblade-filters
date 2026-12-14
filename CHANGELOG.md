@@ -6,6 +6,25 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-14
+
+### Added
+
+- Opt-in `purifier` feature and `purify` echo filter for sanitizing rich HTML with a default or named
+  policy. Sanitization errors and invalid profile arguments fail the render.
+- `laravel-purifier` feature to use the container's configured purifier for Blade views.
+- Documentation for configuring policies and placing sanitized fragments in HTML element bodies.
+
+### Changed
+
+- Upgrade the package kit to 0.3.21.
+
+### Upgrade from 0.2
+
+Bump `oxblade-filters` to `"0.3"`. Keep your current feature flags. To add HTML purification,
+enable `purifier` for standalone Blade or `laravel-purifier` with `PurifierServiceProvider` for
+a container-configured policy.
+
 ## [0.2.1] - 2026-12-12
 
 ### Fixed

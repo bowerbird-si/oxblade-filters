@@ -15,6 +15,7 @@ templates are code, view data is untrusted, and the engine is not a sandbox for 
 | Filter arguments written in the template | Trusted as code; untrusted when they read view data | The arguments of a filter |
 | Filter names written in the template | Trusted | Name resolution; never evaluated as code |
 | A custom filter | Trusted: application code | Runs with the value and the arguments |
+| Purifier configuration and policy choices | Trusted: application configuration and template code | The HTML sanitizer |
 | The filter registry | Trusted: built at boot | Read at render time; immutable while rendering |
 | View data as a whole, including its keys | Untrusted | The engine looks a helper's name up in it before it calls the helper |
 
@@ -40,7 +41,7 @@ Each line names the test or the fuzz target that pins it.
    of comments; for fuzz-driven generated chains containing arbitrary escaped string literals, keyword filter
    names, comments, and 0–2 arguments per stage, it asserts exact byte-for-byte lowering equality and checks
    every filter name and argument count in the parsed AST.
-4. **A filter returns plain text unless application code says otherwise.** The built-ins and the engine's
+4. **The text filters return plain text.** The built-ins and the engine's
    `str::` functions return strings, numbers or booleans, which the echo escapes; `markdown` returns its
    HTML as text, as PHP does (`conformance/cases/echo.json#str-markdown-echo`). A custom filter is
    application code and may return `Value::html`; that is the application's decision, the same as
@@ -67,6 +68,15 @@ Each line names the test or the fuzz target that pins it.
    input. A helper has no access to the render's budget, so a filter such as `repeat` is bounded by
    those limits and not by the request's allowance. This is a known limit of the extension point and is
    documented in `docs/security.md`; it is the same bound any application helper gets.
+
+9. **Purification produces trusted HTML only for an HTML element body.** The opt-in `purify` filter
+   applies the selected policy before returning `Value::Html`. An unknown profile, invalid argument
+   or input type, unavailable service, or purifier error fails the render without returning the
+   original HTML. The sanitizer has its own bounds on fragment size and tree complexity. The
+   template author keeps sanitized HTML out of `<script>`, `<style>`, URLs and all attributes,
+   including unquoted attributes. Configuration and policy selection are application decisions.
+   The standalone and Laravel integration tests cover the sanitizer and error paths
+   (`crates/oxblade-filters/tests/purifier.rs`, `crates/oxblade-filters/tests/laravel.rs`).
 
 ## Fuzzing
 
@@ -106,8 +116,8 @@ place; the names are documented as reserved:
 
 ## Out of scope
 
-- Sanitizing HTML: no filter accepts or produces markup on purpose, and the engine escapes what an echo
-  prints.
+- Sanitizing URLs, CSS, JavaScript and attribute values as output contexts. `purify`
+  sanitizes HTML element bodies.
 - Untrusted template authors: a template can already call any registered helper and read every value.
 - The PHP package's own regular expressions: they are not used. The fixtures show where they mis-parse,
   and the port does not reproduce those cases.

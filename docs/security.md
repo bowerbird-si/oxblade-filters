@@ -35,7 +35,7 @@ Each line names the test or the fuzz target that pins it.
    (`crates/oxblade-filters/tests/pipe.rs::the_lowering_is_exact_on_generated_chains`). The fuzz target
    compares the characters of the lowered source with those of the input, without punctuation and
    blanks, on every input that has no comment marker (`fuzz/fuzz_targets/pipe.rs`).
-4. **The echo escapes what a filter returns.** The built-ins and the `Str` methods return strings,
+4. **The echo escapes plain-text results.** The built-ins and the `Str` methods return strings,
    numbers or booleans, which the echo escapes as any echo does, even `markdown`
    (`conformance/cases/echo.json#escape-markup-in-value`,
    `conformance/cases/echo.json#str-markdown-echo`).
@@ -50,12 +50,23 @@ Each line names the test or the fuzz target that pins it.
    epoch for anything it does not read. A fuzz target runs it on arbitrary input
    (`fuzz/fuzz_targets/date.rs`).
 
+## HTML purification
+
+The opt-in `purify` filter returns trusted HTML after the sanitizer succeeds. Insert the fragment
+only into the body of an HTML element such as `<div>`. Keep it out of `<script>`, `<style>`, URL
+attributes and all other attribute values, including unquoted attributes. The sanitizer applies an
+HTML fragment policy. The template author chooses the insertion context.
+
+Configure policies in trusted application code and select their names in trusted templates. An
+unknown profile, invalid input or argument, unavailable Laravel service, or sanitizer error
+fails the render without emitting the input.
+
 ## What the application must still do
 
 - **A custom filter is your code.** It may return `Value::html`, which the echo prints without escaping.
   Return it only for HTML you made or sanitized yourself, and never for a string that came from view
   data. `markdown` and `inlineMarkdown` return HTML as plain text, which the echo escapes; to render
-  it, sanitize it first with an HTML purifier and pass it to the view as trusted HTML.
+  it, pass the result to `purify` and place the echo in an HTML element body.
 - **`Str` methods run with the engine's default call limits**: 100 000 expansions and a depth of 64 per
   call, and an output of 8 MiB for the operations that charge it, such as `repeat`, padding and the
   collection functions. Not every result is checked against the output limit: `toBase64` returns a

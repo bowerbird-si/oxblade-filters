@@ -8,7 +8,7 @@ Turn on the `laravel` feature:
 
 ```toml
 [dependencies]
-oxblade-filters = { version = "0.2", features = ["laravel"] }
+oxblade-filters = { version = "0.3", features = ["laravel"] }
 oxblade-laravel = "0.6"
 laravel-rust = { version = "0.3", default-features = false }
 ```
@@ -57,6 +57,30 @@ let provider = FiltersServiceProvider::new(oxblade_filters::Filters::new())
 The filters are registered when the application boots, so they are available in every view, as a macro
 does that `BladeFilters::macro` registers in a provider's boot hook. `filter` returns the provider, so
 several calls chain; it fails with `Error::ReservedFilter` for the name of a built-in.
+
+## HTML purification
+
+Enable `laravel-purifier` to use the purifier resolved from your Laravel application's container.
+This feature enables both `laravel` and `purifier`.
+
+```toml
+oxblade-filters = { version = "0.3", features = ["laravel-purifier"] }
+laravel-rust-purifier = "0.2.1"
+```
+
+Add `laravel_rust_purifier::PurifierServiceProvider` alongside `FiltersServiceProvider` and
+`BladeServiceProvider`. Supply a typed `laravel_rust_purifier::PurifierConfig` through the application's
+`with_config` to configure the default policy and named profiles.
+
+```blade
+<div>{{ body | purify }}</div>
+<div>{{ comment | purify:'comments' }}</div>
+```
+
+The second echo requires a configured `comments` profile. A missing or failed purifier service
+causes `purify` to fail at render time. To use the packaged standalone sanitizer within Laravel,
+enable `laravel` and `purifier` without `laravel-purifier`. See [HTML purification and
+output contexts](security.md#html-purification).
 
 ## The checker
 

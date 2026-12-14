@@ -21,7 +21,7 @@ pub type CustomFilter =
 ///
 /// A name resolves to a built-in first, then to a custom filter registered here with
 /// [`Filters::register`], then to a `Str` method, exactly as `BladeFilters::__callStatic` resolves it in
-/// PHP.
+/// PHP. The opt-in `purify` filter resolves as a built-in.
 ///
 /// ```
 /// use oxblade::value::Value;
@@ -41,10 +41,14 @@ pub type CustomFilter =
 #[derive(Clone, Default)]
 pub struct Filters {
     custom: BTreeMap<String, CustomFilter>,
+    #[cfg(feature = "purifier")]
+    pub(crate) purifier: crate::purifier::Sanitizer,
 }
 
 impl Filters {
     /// A registry with the built-ins and `Str`, and no custom filter.
+    ///
+    /// The `purifier` feature also adds `purify` with the packaged default policy.
     pub fn new() -> Self {
         Self::default()
     }
@@ -55,7 +59,8 @@ impl Filters {
     /// inside the filter: a `Value` belongs to the render it is made for.
     ///
     /// A built-in's name, or `hasMacro`, is reserved: PHP ignores a macro of such a name because its own
-    /// method wins, and templates render the same either way.
+    /// method wins, and templates render the same either way. The `purifier` feature also reserves
+    /// the name `purify`.
     ///
     /// ```
     /// use oxblade::value::Value;
@@ -84,7 +89,10 @@ impl Filters {
         F: for<'a, 'v> Fn(&'a Value<'v>, &'a [Value<'v>]) -> Result<Value<'v>> + Send + Sync + 'static,
     {
         let name = name.into();
-        if filters::builtin(&name).is_some() || reserved(&name) {
+        if filters::builtin(&name).is_some()
+            || reserved(&name)
+            || (cfg!(feature = "purifier") && name.eq_ignore_ascii_case("purify"))
+        {
             return Err(Error::ReservedFilter(name));
         }
         self.custom.insert(name, Arc::new(filter));
@@ -125,6 +133,10 @@ impl Filters {
             return Ok(Value::Bool(
                 matches!(value.scalar(), Value::Str(name) if self.custom.contains_key(name.as_ref())),
             ));
+        }
+        #[cfg(feature = "purifier")]
+        if name.eq_ignore_ascii_case("purify") {
+            return self.purifier.apply(value, args).map_err(EngineError::from);
         }
         if let Some(custom) = self.custom.get(name) {
             return custom(value, args).map_err(EngineError::from);

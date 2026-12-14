@@ -50,8 +50,7 @@ complete expression outside brackets:
 | `x // note \| not a pipe`        | a pipe inside a comment is text                          |
 | `1.. \| upper`                   | a range whose end is a closure; write `(1..) \| upper`  |
 
-PHP's regular expressions read most of these differently; [Migrating from PHP](migrating-from-php.md)
-lists each case.
+See [Migrating from PHP](migrating-from-php.md) for template examples.
 
 ### What is refused
 
@@ -131,17 +130,16 @@ one two three…
 &lt;p&gt;&lt;strong&gt;a&lt;/strong&gt;&lt;/p&gt;
 ```
 
-Four things to know:
+### Arguments and output
 
 - **The value is always the first argument**, as it is in PHP, whatever the method's own order is.
   `Str::is($pattern, $value)` is called as `Str::is($value, $pattern)`: `{{ 'foo*' | is:'foobar' }}`
   prints `1`, and `{{ 'foobar' | is:'foo*' }}` prints nothing, because the pattern is `foobar`. The
   same holds for `isMatch`, `match`, `matchAll`, `remove`, the `replace…` methods and `swap`.
 - **A boolean prints `1` or nothing, a number its digits.** A result that is a list, as `ucsplit` and
-  `matchAll` give, is an error at the echo, as PHP's warning is an exception in Laravel.
+  `matchAll` give, causes a render error.
 - **`markdown` and `inlineMarkdown` return HTML as text.** The echo escapes it, as `e()` does in PHP.
-- **`fromBase64` decodes to text.** Bytes that are not UTF-8 are an error. PHP passes them on, and the
-  echo shows a replacement character for each one.
+- **`fromBase64` decodes to text.** Bytes that are not UTF-8 cause a render error.
 - **A parameter that is typed in PHP is read as PHP reads it.** `repeat` and `take` take the count or the
   length as an integer, truncated from a float; `deduplicate`, `repeat` and `convertCase` refuse `null`
   with an error, where an untyped parameter reads it as an empty string.
@@ -156,11 +154,11 @@ whose help text says why:
 | `macro`, `mixin`, `flushMacros` | a template cannot change the registry; use `Filters::register`, `Filters::extend` and `Filters::clear` |
 | `of`, `parseCallback` | they return a `Stringable` or an array, which is no text for the next filter |
 | `__callStatic` | it is the dispatch that finds the other methods |
-| `toStringOr` | it is private, and PHP refuses the call |
+| `toStringOr` | it is private |
 
-`hasMacro` is the exception: PHP answers it as a filter, and so does the port. `{{ 'exclaim' | hasMacro }}`
-prints `1` when a custom filter `exclaim` is registered, and nothing otherwise. PHP's `hasMacro` does not
-see a `Str` macro; here a `Str` macro is a custom filter, so `{{ 'shout' | hasMacro }}` prints `1` for it.
+`{{ 'exclaim' | hasMacro }}` prints `1` when a custom filter named `exclaim` is registered. Other
+inputs print an empty string. Register a `Str` extension as a custom filter to make it visible to
+`hasMacro`.
 
 ## Dates
 
@@ -174,13 +172,44 @@ date in UTC:
 - a time after any of them, `1999/12/31 23:59:59`, with `Z` or an offset such as `+02:00`, `+0200` or
   `+02`: the time is converted to UTC before it is formatted, as `strtotime` and `date` do.
 
-PHP formats in the application's timezone. With an `app.timezone` other than UTC, a time of day differs
-by its offset; a date without a time is the same.
+Convert application-local times before passing them to a view that uses UTC. Unsupported formats,
+relative dates such as `+1 day`, and invalid calendar dates such as `1999-02-31` give the epoch,
+`1970-01-01`. Compute relative dates before rendering.
 
-Anything else gives the epoch, `1970-01-01`: a value `strtotime` cannot read, a relative part such as
-`+1 day` or `tomorrow`, which needs the current time, and a date that is not in the calendar, such as
-`1999-02-31`, which `strtotime` rolls over to 3 March. If a template depends on relative dates, compute
-the date before the render and pass it to the view.
+## Purifying HTML
+
+Enable `purifier` to register `purify` on every standalone `Filters` registry, including
+`Filters::new()`. The name is reserved while this feature is enabled.
+
+```toml
+oxblade-filters = { version = "0.3", features = ["purifier"] }
+```
+
+```blade
+<div>{{ body | purify }}</div>
+<div>{{ comment | purify:'comments' }}</div>
+```
+
+The first echo uses the default policy. The second selects a profile named `comments`, which you
+must configure. To supply profiles, depend on `laravel-rust-purifier-core` 0.2.1 or later on the 0.2
+line and pass a configured `Purifier` to `Filters::with_purifier`.
+
+```rust
+use laravel_rust_purifier_core::{DirectiveMap, Purifier, PurifierConfig, PurifierError};
+use oxblade_filters::Filters;
+
+fn comment_filters() -> Result<Filters, PurifierError> {
+    let comments = DirectiveMap::from_iter([("HTML.Allowed".into(), "i".into())]);
+    let config = PurifierConfig::default().with_profile("comments", comments);
+    Ok(Filters::new().with_purifier(Purifier::new(Some(config))?))
+}
+```
+
+`purify` reads its input as text using the same conversions as `php::text`. Pass either zero arguments
+or one nonempty string naming a configured profile. An unknown profile, invalid argument, unsupported
+input type or sanitizer error fails the render. The cleaned markup renders without double-escaping and
+belongs only in an [HTML element body](security.md#html-purification). For a container-configured
+policy, see [Laravel for Rust](laravel.md#html-purification).
 
 ## Custom filters
 

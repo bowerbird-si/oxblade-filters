@@ -2,8 +2,8 @@
 # docs/index.md. Keep the claims in step with the README; the examples are the quick start and fixtures.
 
 tagline = "Pipe filters inside Blade echoes, such as {{ name | upper }}, for oxblade and Laravel for Rust."
-lead = "Rust port of conedevelopment/blade-filters v1.2.0, checked against 546 fixtures that PHP itself renders. `{{ ' jane ' | trim | ucfirst }}` prints `Jane`: a chain of filters follows the value of an echo, with the seven built-ins, 83 `Str` methods and your own filters, and the echo escapes what they return."
-install = "cargo add oxblade-filters@0.2"
+lead = "Rust port of conedevelopment/blade-filters v1.2.0, checked against 546 fixtures that PHP itself renders. `{{ ' jane ' | trim | ucfirst }}` prints `Jane`: a chain of filters follows the value of an echo, with the seven built-ins, 83 `Str` methods and your own filters, and the echo escapes plain-text results."
+install = "cargo add oxblade-filters@0.3"
 
 [[feature]]
 title = "PHP is the oracle"
@@ -27,11 +27,15 @@ text = "A pipe is a filter pipe only after a complete expression outside bracket
 
 [[feature]]
 title = "Escaped by the echo"
-text = "A filter returns plain text and the echo escapes it, `markdown` included. View data never reaches template source, and a filter name is an ASCII word inside a string literal."
+text = "The echo escapes plain-text results, `markdown` included. View data never reaches template source, and a filter name is an ASCII word inside a string literal."
 
 [[feature]]
 title = "Laravel for Rust provider"
 text = "Turn on the `laravel` feature and add `FiltersServiceProvider` next to `BladeServiceProvider`, and every `.blade.html` view and `blade:check` see the filters."
+
+[[feature]]
+title = "HTML purification"
+text = "Enable `purifier` to sanitize rich text in an HTML element body. Enable `laravel-purifier` to use your application's purifier policies."
 
 [[example]]
 title = "In an oxblade template"

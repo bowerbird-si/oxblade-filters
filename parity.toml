@@ -36,8 +36,8 @@ verified = 2026-12-10
 
 # One row per upstream ability. The upstream is three classes and an exception: a compiler extension, a
 # filter registry with seven built-in filters and a `Str` fallback, and a service provider. Each `covered`
-# row names the tests and the cases that prove it; each `diverged` row is in the README's "Differences from
-# PHP" and in conformance/fixtures/differences.json, which holds the port's output for its cases.
+# row names its tests and cases. The migration guide documents the behaviour of the diverged rows.
+# conformance/fixtures/differences.json records the comparison results.
 
 # ---- The pipe syntax in regular echoes -------------------------------------------------------------------
 
@@ -128,7 +128,7 @@ tests = [
 id = "echo.multiline"
 upstream = "an echo whose content spans lines"
 status = "diverged"
-reason = "PHP's outer regex has no `s` flag, so an echo that spans lines is never filtered, and Blade then reads the filter's name as a constant. The port filters it."
+reason = "The transform accepts filtered echoes that span multiple lines."
 tests = [
   "crates/oxblade-filters/tests/conformance.rs::echo_group",
   "conformance/cases/echo.json#syntax-newlines",
@@ -138,7 +138,7 @@ tests = [
 id = "echo.arguments-parentheses"
 upstream = "parentheses in the filter arguments"
 status = "diverged"
-reason = "PHP's chain regex stops at the first unquoted `)`, so it finds no filter pipe, and Blade then fails on the arguments. The port reads the brackets and filters the value."
+reason = "Parentheses in filter arguments follow the engine expression grammar."
 tests = [
   "crates/oxblade-filters/tests/conformance.rs::echo_group",
   "conformance/cases/echo.json#arg-substr-parenthesized-expression",
@@ -148,7 +148,7 @@ tests = [
 id = "echo.arguments-colons"
 upstream = "unquoted colons in the filter arguments"
 status = "diverged"
-reason = "PHP keeps only the text up to the second colon as the arguments and drops the rest, so a second segment or a label disappears. The port passes everything after the first colon to the engine, which rejects a label."
+reason = "The first colon starts the argument list. Separate arguments with commas."
 tests = [
   "crates/oxblade-filters/tests/conformance.rs::echo_group",
   "conformance/cases/echo.json#arg-colon-truncation",
@@ -158,7 +158,7 @@ tests = [
 id = "echo.arguments-labeled"
 upstream = "a labeled argument, filter:name:value"
 status = "diverged"
-reason = "PHP evaluates the label as a constant name, which does not exist. The port rejects a labeled argument at compile time."
+reason = "Filter arguments are positional. A label produces a compile error."
 tests = [
   "crates/oxblade-filters/tests/pipe.rs::reports_what_is_wrong_and_where",
   "crates/oxblade-filters/tests/conformance.rs::echo_group",
@@ -169,7 +169,7 @@ tests = [
 id = "echo.arguments-empty"
 upstream = "a colon with no arguments after it: filter:"
 status = "diverged"
-reason = "PHP adds a comma after the filter's name, and PHP accepts it as a trailing comma, so the filter runs without arguments. The port rejects a colon that no argument follows."
+reason = "A colon requires at least one argument."
 tests = [
   "crates/oxblade-filters/tests/pipe.rs::reports_what_is_wrong_and_where",
   "crates/oxblade-filters/tests/conformance.rs::echo_group",
@@ -180,7 +180,7 @@ tests = [
 id = "echo.escaped-quotes"
 upstream = "escaped quotes inside strings that also hold a pipe"
 status = "diverged"
-reason = "PHP counts quotes without regard for the escape, so it reads a filter pipe inside the string, and Blade then fails on the broken string. The port reads the escape and filters the whole string."
+reason = "An escaped quote stays inside the string token."
 tests = [
   "crates/oxblade-filters/tests/pipe.rs::strings_comments_and_raw_identifiers_are_read_as_the_engine_reads_them",
   "crates/oxblade-filters/tests/conformance.rs::echo_group",
@@ -191,7 +191,7 @@ tests = [
 id = "echo.value-contains-chain"
 upstream = "a value that repeats the text of its own filter chain"
 status = "diverged"
-reason = "PHP removes the chain's text from the value wherever it occurs, including inside a string. The port keeps the value as it is written."
+reason = "The lowering preserves the value expression, including a string that resembles the filter chain."
 tests = [
   "crates/oxblade-filters/tests/conformance.rs::echo_group",
   "conformance/cases/echo.json#value-contains-the-chain-text",
@@ -201,7 +201,7 @@ tests = [
 id = "echo.or-or"
 upstream = "the logical or, ||, in an echo"
 status = "diverged"
-reason = "PHP reads the first bar of `||` as an empty filter, drops it, and makes the second bar the pipe of a filter named after what follows it. The port reads the logical or."
+reason = "The engine reads || as logical or."
 tests = [
   "crates/oxblade-filters/tests/pipe.rs::logical_or_closures_and_patterns_are_not_pipes",
   "crates/oxblade-filters/tests/pipe.rs::logical_or_closures_and_patterns_around_a_filter",
@@ -213,7 +213,7 @@ tests = [
 id = "echo.double-pipe"
 upstream = "two pipes in a row with only space between them"
 status = "diverged"
-reason = "PHP's `array_filter` drops the empty piece between two pipes, so the chain is the filters around it. The port requires a filter name after every pipe."
+reason = "Each pipe in a filter chain requires a filter name."
 tests = [
   "crates/oxblade-filters/tests/pipe.rs::reports_what_is_wrong_and_where",
   "crates/oxblade-filters/tests/conformance.rs::echo_group",
@@ -224,7 +224,7 @@ tests = [
 id = "echo.invalid-syntax"
 upstream = "a leading pipe, a trailing pipe, or a number or string where a filter name is expected"
 status = "diverged"
-reason = "PHP takes whatever follows a pipe for a filter name, drops a piece that is empty or `0`, and compiles a call that PHP cannot parse at render time. The port rejects the echo at compile time, at the offset of the mistake."
+reason = "Missing values and invalid filter names produce a compile error with the byte offset."
 tests = [
   "crates/oxblade-filters/tests/pipe.rs::reports_what_is_wrong_and_where",
   "crates/oxblade-filters/tests/conformance.rs::echo_group",
@@ -236,7 +236,7 @@ tests = [
 id = "echo.variable-filter-name"
 upstream = "a variable as the filter name: {{ $value | $filter }}"
 status = "diverged"
-reason = "PHP builds a call whose filter is named by the variable, so the filter named in the variable runs. The port takes the variable's own name for the filter and reports it missing."
+reason = "Filter names resolve statically. A variable expression cannot select a filter by its value."
 tests = [
   "crates/oxblade-filters/tests/conformance.rs::echo_group",
   "conformance/cases/echo.json#bitwise-variable-filter-name",
@@ -246,7 +246,7 @@ tests = [
 id = "echo.bitwise-or"
 upstream = "a parenthesized bitwise or in the value: {{ ($a | $b) | upper }}"
 status = "diverged"
-reason = "PHP has a bitwise `|`. The Rust dialect has none, so the engine rejects the expression. The port leaves a pipe inside brackets to the engine and filters what follows."
+reason = "Pipes inside brackets belong to the engine expression grammar. Compute bitwise operations before rendering."
 tests = [
   "crates/oxblade-filters/tests/pipe.rs::a_pipe_inside_brackets_is_left_to_the_engine",
   "crates/oxblade-filters/tests/conformance.rs::echo_group",
@@ -257,7 +257,7 @@ tests = [
 id = "echo.closures"
 upstream = "closures in the value or in the arguments (Rust syntax, no PHP equivalent)"
 status = "diverged"
-reason = "Closures are Rust syntax: PHP finds a pipe in the closure's parameters, builds a call it cannot parse, and fails. The port reads a closure's parameters and filters its result."
+reason = "The engine parses closure parameters as part of the value expression."
 tests = [
   "crates/oxblade-filters/tests/pipe.rs::logical_or_closures_and_patterns_around_a_filter",
   "crates/oxblade-filters/tests/conformance.rs::echo_group",
@@ -277,7 +277,7 @@ tests = [
 id = "echo.raw-literal"
 upstream = "a raw echo of a string literal"
 status = "diverged"
-reason = "PHP prints a raw echo of a string as it is. The engine prints only trusted HTML from a raw echo."
+reason = "Raw echoes require trusted HTML."
 tests = [
   "crates/oxblade-filters/tests/conformance.rs::echo_group",
   "conformance/cases/echo.json#context-raw-echo-unchanged",
@@ -287,7 +287,7 @@ tests = [
 id = "echo.legacy"
 upstream = "legacy triple-brace echoes, {{{ … }}}"
 status = "diverged"
-reason = "PHP's outer regex matches a legacy `{{{ … }}}` echo as well and rewrites it into text Blade cannot parse. The engine leaves legacy echoes alone and rejects this one."
+reason = "Use double braces for escaped echoes. The engine rejects legacy triple-brace echoes."
 tests = [
   "crates/oxblade-filters/tests/conformance.rs::compile_group",
   "crates/oxblade-filters/tests/conformance.rs::echo_group",
@@ -339,7 +339,7 @@ tests = [
 id = "echo.unclosed"
 upstream = "an echo that is never closed"
 status = "diverged"
-reason = "PHP prints an echo that is never closed as it is. The engine reports the echo as unclosed."
+reason = "An unclosed echo produces a compile error."
 tests = [
   "crates/oxblade-filters/tests/conformance.rs::echo_group",
   "conformance/cases/echo.json#context-unclosed-echo",
@@ -349,7 +349,7 @@ tests = [
 id = "echo.closing-braces-in-string"
 upstream = "closing braces inside a string literal in the echo"
 status = "diverged"
-reason = "PHP's outer regex ends the echo at the `}}` inside the string, and Blade fails on the text that follows. The port reads the string as one token and filters it."
+reason = "The engine reads closing braces inside a string as part of that string."
 tests = [
   "crates/oxblade-filters/tests/conformance.rs::echo_group",
   "conformance/cases/echo.json#context-closing-braces-inside-string",
@@ -359,7 +359,7 @@ tests = [
 id = "echo.directive-arguments"
 upstream = "an echo inside a directive's arguments"
 status = "diverged"
-reason = "PHP rewrites the echo inside the directive's arguments, where Blade compiles it again and fails. The engine leaves directive arguments alone, so the text passes on as it is."
+reason = "Directive arguments remain engine expressions and are outside the echo transform."
 tests = [
   "crates/oxblade-filters/tests/conformance.rs::compile_group",
   "crates/oxblade-filters/tests/conformance.rs::echo_group",
@@ -379,7 +379,7 @@ tests = [
 id = "echo.component-attribute"
 upstream = "a filtered echo in a component tag's attribute"
 status = "diverged"
-reason = "PHP runs its extension after it has compiled component tags, so a filter in a component attribute never runs, and PHP reads the filter's name as a constant. The engine transforms attribute echoes, so the filter runs."
+reason = "Interpolated echoes in component attributes support pipe filters."
 tests = [
   "crates/oxblade-filters/tests/conformance.rs::echo_group",
   "conformance/cases/echo.json#context-component-attribute",
@@ -455,7 +455,7 @@ tests = [
 id = "resolve.base-call-static"
 upstream = "BladeFilters::__baseCallStatic runs a macro only, and throws BadMethodCallException otherwise"
 status = "diverged"
-reason = "PHP's `__baseCallStatic` runs a macro without falling back to `Str` and throws `BadMethodCallException` for any other name. The port has one resolution, `Filters::apply`, which reports a missing filter for the name."
+reason = "Use Filters::apply for filter resolution. An unknown filter produces a render error."
 tests = [
   "crates/oxblade-filters/tests/conformance.rs::resolve_group",
   "conformance/cases/resolve.json#resolve-base-call-static-macro",
@@ -567,7 +567,7 @@ tests = [
 id = "filter.reverse-multibyte"
 upstream = "BladeFilters::reverse on text that is not ASCII, where strrev reverses bytes"
 status = "diverged"
-reason = "PHP's `reverse` is `strrev`, which reverses bytes and corrupts text that is not ASCII; the echo shows a replacement character for each broken sequence. The port reverses code points."
+reason = "The reverse filter reverses Unicode code points."
 tests = [
   "crates/oxblade-filters/tests/conformance.rs::filters_group",
   "crates/oxblade-filters/tests/conformance.rs::echo_group",
@@ -749,7 +749,7 @@ tests = [
 id = "str.refused"
 upstream = "the Str methods that are no filter: the macro plumbing, the factories and the state changers, and the private ones"
 status = "diverged"
-reason = "PHP calls `Str::random`, `Str::uuid` and the like when a template names them, and runs `flushMacros` from a template. The port offers only the methods that read their value: these names are a missing filter whose help says why, because a template cannot change the registry and a helper has no clock or randomness to draw on."
+reason = "Only the listed Str readers are available as filters. Missing-filter errors explain unavailable methods."
 tests = [
   "crates/oxblade-filters/tests/conformance.rs::every_str_method_is_a_filter_or_is_refused_with_a_reason",
   "crates/oxblade-filters/tests/registry.rs::a_str_method_that_is_no_filter_says_why",
@@ -760,7 +760,7 @@ tests = [
 id = "str.macro"
 upstream = "a filter that is a Str macro (Str::macro)"
 status = "diverged"
-reason = "The filter runs as in PHP, but it is registered on `Filters` as a custom filter, so `hasMacro` answers for it too. PHP's `BladeFilters::hasMacro` answers for its own macros only and does not see a `Str` macro."
+reason = "Register a Str extension as a custom filter on Filters. Its name is visible to hasMacro."
 tests = [
   "crates/oxblade-filters/tests/registry.rs::a_registered_filter_runs_under_its_name",
   "crates/oxblade-filters/tests/conformance.rs::resolve_group",
@@ -838,7 +838,7 @@ tests = [
 id = "compiler.order"
 upstream = "the extension runs where Blade runs extensions: after raw blocks are stored, comments removed and component tags compiled, before echoes and statements"
 status = "diverged"
-reason = "The engine hands the transform the echoes of template text and of component attribute values, with Blade comments removed, before it parses them. PHP's extension runs on other text: after Blade stored raw blocks, removed comments and compiled component tags, it runs on each piece of inline HTML that is left, before the statements and echoes there are compiled. So it never sees a component attribute, whose echo Blade has already turned into PHP, and it does see the text inside a directive's arguments. The rendered output differs for a component attribute, which is filtered here and not in PHP, and for an echo inside a directive's arguments, which is left alone here; both are recorded."
+reason = "The transform handles echoes in template text and interpolated component attributes. Directive arguments retain their engine expression syntax."
 core = true
 tests = [
   "crates/oxblade-filters/tests/conformance.rs::compile_group",
@@ -864,7 +864,7 @@ tests = [
 id = "provider.discovery"
 upstream = "extra.laravel.providers: Composer and Laravel discover the provider"
 status = "diverged"
-reason = "Laravel for Rust has no package discovery. The application adds `FiltersServiceProvider` to its providers itself, next to `BladeServiceProvider`."
+reason = "The application registers FiltersServiceProvider alongside BladeServiceProvider."
 tests = ["crates/oxblade-filters/tests/laravel.rs::provider_registers_the_filters_in_every_view"]
 
 [[ability]]

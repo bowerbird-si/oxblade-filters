@@ -63,7 +63,7 @@ A `Str` method that is no filter here is a missing filter too; the error's `help
 
 - **Cause:** The port's date reader does not read the value: a relative part such as `+1 day`, which
   needs the current time; a date outside the calendar, such as `1999-02-31`; or a format it does not
-  know. PHP's `strtotime` reads more.
+  know.
 - **Fix:** Pass a date in one of the formats [the guide lists](filters.md#dates), or compute the date
   before the render. Check the value for a timezone name or a weekday, which the reader does not take.
 
@@ -72,6 +72,15 @@ A `Str` method that is no filter here is a missing filter too; the error's `help
 - **Cause:** The filter called `php::text` or `php::integer` on a list or a map, for example on a row
   where it needed one field.
 - **Fix:** Read the field first: `value.field("name")`, and pass that to `php::text`.
+
+### A `purify` echo fails
+
+- **Unknown filter:** Enable `purifier` for standalone Blade or `laravel-purifier` for a
+  container-configured policy.
+- **Unknown profile:** Pass the exact name of a configured profile, or omit the argument for the
+  default policy.
+- **Cannot resolve Laravel's Purifier service:** Add `PurifierServiceProvider` and check its
+  configuration. See [Laravel for Rust](laravel.md#html-purification).
 
 ### A custom filter cannot return a `Value` it stored
 

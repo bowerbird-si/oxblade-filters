@@ -1,5 +1,8 @@
 # cargo-deny, run by `scripts/kit ci deny` and the kit's central daily run.
 
+[graph]
+all-features = true
+
 [advisories]
 version = 2
 yanked = "deny"

@@ -18,9 +18,13 @@ authors.workspace = true
 default = ["blade"]
 blade = ["dep:oxblade"]
 laravel = ["blade", "dep:laravel-rust", "dep:oxblade-laravel"]
+purifier = ["blade", "dep:laravel-rust-purifier-core"]
+laravel-purifier = ["laravel", "purifier", "dep:laravel-rust-purifier"]
 
 [dependencies]
 laravel-rust = { version = "0.3", default-features = false, optional = true }
+laravel-rust-purifier = { version = "0.2.1", optional = true }
+laravel-rust-purifier-core = { version = "0.2.1", optional = true }
 oxblade = { version = "0.6", optional = true }
 oxblade-laravel = { version = "0.6", optional = true }
 

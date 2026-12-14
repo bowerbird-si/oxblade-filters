@@ -15,6 +15,10 @@ use crate::{Filters, blade};
 /// every view of the application, as `BladeFilters::macro` makes a macro available when it is registered in
 /// a provider's boot hook.
 ///
+/// With the `laravel-purifier` feature, `purify` uses the application's container-resolved purifier.
+/// Add `PurifierServiceProvider` to supply it. If the service cannot be resolved, an echo that
+/// uses `purify` fails with a render error.
+///
 /// ```
 /// use oxblade::value::Value;
 /// use oxblade_filters::{Filters, FiltersServiceProvider};
@@ -53,9 +57,32 @@ impl FiltersServiceProvider {
 
 impl ServiceProvider for FiltersServiceProvider {
     fn config(&self, config: &mut Config, _: &Env) {
+        #[cfg(not(feature = "laravel-purifier"))]
         let filters = Arc::clone(&self.filters);
+        #[cfg(feature = "laravel-purifier")]
+        let filters = {
+            use crate::purifier::{ContainerPurifier, Sanitizer};
+
+            // The Blade extension registers synchronously, while Laravel resolves the service
+            // during boot. The slot belongs to this application even if it shares a provider.
+            let slot = config.get::<ContainerPurifier>().cloned().unwrap_or_default();
+            config.set(slot.clone());
+            let mut filters = (*self.filters).clone();
+            filters.purifier = Sanitizer::Container(slot);
+            Arc::new(filters)
+        };
         register_blade_extensions(config, move |blade, _| {
             blade::register(blade, Arc::clone(&filters))
         });
+    }
+
+    #[cfg(feature = "laravel-purifier")]
+    async fn boot(&self, app: &laravel::container::Container) -> laravel::Result<()> {
+        if let Some(slot) = app.config().get::<crate::purifier::ContainerPurifier>()
+            && slot.0.get().is_none()
+        {
+            let _ = slot.0.set(app.resolve::<laravel_rust_purifier::Purifier>().await);
+        }
+        Ok(())
     }
 }

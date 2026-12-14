@@ -8,7 +8,7 @@ Add the crate and oxblade for the engine:
 
 ```toml
 [dependencies]
-oxblade-filters = "0.2"
+oxblade-filters = "0.3"
 oxblade = "0.6"
 ```
 
@@ -65,5 +65,6 @@ the `.blade.html` extension oxblade uses.
 
 - [Pipe filters](filters.md) lists the syntax, the built-ins and the `Str` methods, and shows a custom
   filter that reads its arguments.
+- [Purifying HTML](filters.md#purifying-html) shows how to enable the optional `purify` filter.
 - [Laravel for Rust](laravel.md) registers the filters for every view of an application.
 - [Troubleshooting](troubleshooting.md) explains each error.

@@ -33,6 +33,7 @@ a template are in [Migrating from PHP](migrating-from-php.md).
 | If you want to… | Read |
 | --- | --- |
 | Know the pipe syntax, the seven built-ins, the `Str` methods you can name, and how to write a custom filter | [Pipe filters](filters.md) |
+| Sanitize rich HTML using a default or named policy | [Purifying HTML](filters.md#purifying-html) |
 | Register `FiltersServiceProvider` in Laravel for Rust and run `blade:check` | [Laravel for Rust](laravel.md) |
 
 ## Cookbook

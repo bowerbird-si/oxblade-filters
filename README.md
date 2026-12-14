@@ -4,13 +4,13 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/oxblade-filters/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/oxblade-filters/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/oxblade-filters?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/oxblade-filters) [![docs.rs](https://img.shields.io/docsrs/oxblade-filters?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/oxblade-filters) [![PHP parity: core](https://img.shields.io/badge/parity-core%20%C2%B7%20546%20fixtures-green?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
 <!-- /kit:badges -->
 
-Rust port of [`conedevelopment/blade-filters`](https://github.com/conedevelopment/blade-filters): pipe filters inside Blade echoes, such as `{{ $name | upper }}`, with built-in and custom filters, for [oxblade](https://github.com/bowerbird-si/oxblade), the Blade template engine for Laravel for Rust. A regular echo may carry a chain of filters after its value: `{{ '  jane ' | trim | ucfirst }}` prints `Jane`, and `{{ $price | currency:'EUR' }}` prints `EUR 17.99`. It is for templates that move from Laravel's Blade to oxblade and use pipe filters, and gives the same output as the PHP package, checked against cases that PHP itself renders.
+Rust port of [`conedevelopment/blade-filters`](https://github.com/conedevelopment/blade-filters): pipe filters inside Blade echoes, such as `{{ name | upper }}`, with built-in and custom filters, for [oxblade](https://github.com/bowerbird-si/oxblade), the Blade template engine for Laravel for Rust. A regular echo may carry a chain of filters after its value: `{{ '  jane ' | trim | ucfirst }}` prints `Jane`, and `{{ price | currency:'EUR' }}` prints `EUR 17.99`. It is for templates that move from Laravel's Blade to oxblade and use pipe filters, with behaviour checked against cases that PHP renders.
 
 ## Quick start
 
 ```toml
 [dependencies]
-oxblade-filters = "0.2"
+oxblade-filters = "0.3"
 oxblade = "0.6"
 ```
 
@@ -77,94 +77,10 @@ and the reason.
 
 ## Differences from PHP
 
-PHP is the oracle. Most of these differences come from four regular expressions in the PHP package that
-misread templates; the port reads them the way Blade and the engine do.
-
-### The pipe syntax
-
-1. **An echo that spans lines is filtered.** PHP's outer regex has no `s` flag, so it never finds such an
-   echo, and Blade then reads the filter's name as a constant. `{{\n 'a b'\n | slug\n}}` prints `a-b`.
-2. **Parentheses in the arguments work.** PHP's chain regex stops at the first unquoted `)`, so
-   `{{ 'abcdef' | substr:(1 + 1), (1 * 2) }}` is not filtered and then fails in Blade. It prints `cd`.
-3. **Everything after the first colon is the arguments.** PHP keeps the text up to the second colon only,
-   so `substr:0:2` loses the `2`. The engine reads the rest: `substr:0:2` is a compile error, and
-   `substr:0, 1:2` is one too.
-4. **A labeled argument is a compile error.** `substr:start:0`: PHP evaluates `start` as a constant name.
-5. **`filter:` with no arguments is a compile error.** PHP adds a comma after the name and PHP accepts it
-   as a trailing comma, so the filter runs without arguments.
-6. **A pipe inside a string with an escaped quote is part of the string.** PHP counts quotes without
-   regard for the escape, so `{{ 'a|b\'c' | trim }}` is split in the wrong place and fails in Blade. It
-   prints `a|b&#039;c`.
-7. **A value keeps text that repeats its chain.** PHP removes the chain's text from the value wherever it
-   occurs: in `{{ "| upper " . $name | upper }}` the string loses `| upper `. The port prints
-   `| UPPER JOHN` where PHP prints `JOHN`.
-8. **`||` is the logical or.** PHP reads the first bar as an empty filter, drops it, and makes the second
-   bar the pipe of a filter named after what follows: `{{ $a || $b }}` calls a filter named `$b`.
-9. **Two pipes in a row are a compile error.** PHP's `array_filter` drops the empty piece between them,
-   so `{{ $name | | upper }}` is `{{ $name | upper }}`.
-10. **A missing value, a trailing pipe, a number or a string where a name is expected, are compile
-    errors**, and the message names the byte offset of the mistake: `{{ | upper }}`, `{{ 'a' | }}`,
-    `{{ 'a' | 1 }}`, `{{ 'a' | 'upper' }}` and `{{ 'a' | 0 }}`. PHP drops the piece that is empty or `0`
-    and leaves the echo to Blade, which fails when the view renders.
-11. **A variable names no filter.** In `{{ $x | $y }}` PHP calls the filter whose name is in `$y`; the
-    port takes `y` for the filter's name and reports it missing.
-12. **A filter with a pipe inside brackets reads the brackets.** PHP has a bitwise `|`; the Rust dialect
-    has none, so the engine rejects `{{ (1 | 6) | upper }}`. A pipe inside brackets is never a filter
-    pipe: `{{ helper(a | b) | upper }}` filters the call's result.
-13. **Closures work.** `{{ items.filter(|row| row.on).len() | upper }}` filters the length; PHP finds a
-    pipe in the closure's parameters and fails.
-14. **A `}}` inside a string does not end the echo.** PHP's outer regex ends `{{ '}}' | upper }}` inside
-    the string and fails on the rest; the port filters the string.
-
-### Where the extension runs
-
-The engine hands the port every escaped echo of the template text and of component attribute values,
-with Blade comments removed. PHP's extension runs later in Blade's compilation, after Blade stored raw
-blocks, removed comments and compiled component tags, on the inline HTML that is left. That makes the
-next two differences.
-
-15. **A filter in a component tag's attribute runs.** PHP's extension runs after Blade has compiled
-    component tags, so `<x-alert title="{{ 'a b' | slug }}" />` is never filtered and PHP reads `slug`
-    as a constant. oxblade transforms attribute echoes. A bound attribute, `:title="'a b' | slug"`, is
-    not an echo in either: here it is a compile error.
-16. **An echo inside a directive's arguments is left alone.** `@include('partial', ['k' => '{{ 'a' |
-    upper }}'])`: PHP rewrites the echo, compiles it again, and fails. The port passes the text on as it
-    is, because directive arguments are opaque to the engine.
-17. **A legacy `{{{ … }}}` echo is left to the engine**, which rejects it. PHP's regex matches it and
-    rewrites it into text Blade cannot parse.
-18. **An echo that is never closed is an error.** PHP prints `{{ 'a' | upper` as it is.
-19. **A raw echo of a string literal fails.** `{!! '<b>a</b>' !!}`: the engine prints only trusted HTML
-    from a raw echo; PHP prints the string.
-
-### Filters
-
-20. **`reverse` reverses code points.** PHP's `reverse` is `strrev`, which reverses bytes and corrupts
-    text that is not ASCII: `{{ 'ábc' | reverse }}` prints `cb` followed by two replacement characters
-    in PHP, and `cbá` here.
-21. **`Str` methods that make something or change state are not filters.** PHP runs `random`, `password`,
-    `uuid`, `ulid`, `flushMacros` and the like when a template names them. The port reports a missing
-    filter whose help says why: a template cannot change the registry. `hasMacro` stays, as in PHP, and
-    answers `false` for a value that is not a string, where PHP fails on it.
-22. **`__baseCallStatic` has no equivalent.** It runs a macro without falling back to `Str` and throws
-    `BadMethodCallException` for any other name. `Filters::apply` has one resolution and reports a
-    missing filter.
-23. **`fromBase64` of bytes that are not UTF-8 is an error.** PHP returns the bytes, and the echo shows
-    a replacement character for each one that is not UTF-8.
-
-A few more are choices of the port rather than misreadings:
-
-- **A `Str` method's name also matches in snake_case.** `after_last` finds `Str::afterLast`; PHP answers
-  `MissingBladeFilterException`.
-- **A `Str` macro is a custom filter.** `Str::macro('shout', …)` becomes `filters.register("shout", …)`.
-  So `hasMacro` answers for it, where PHP's `hasMacro` does not see a `Str` macro.
-- **A macro named like a built-in is refused** with `Error::ReservedFilter`. PHP defines it and never
-  runs it, because its built-in wins, so templates render the same.
-- **A relative date gives the epoch.** `{{ '1999-12-31 +1 day' | date }}` prints `2000-01-01` in PHP and
-  `1970-01-01` here: `strtotime` resolves relative parts against the current time, and a helper has no
-  clock for that. A date outside the calendar, such as `1999-02-31`, gives the epoch here too, where
-  `strtotime` rolls it over to 3 March. The [guide](docs/filters.md#dates) lists the formats the port reads.
-- **No package discovery.** Laravel for Rust has none, so the application adds `FiltersServiceProvider`
-  to its providers.
+Write chained filters after an escaped echo's value. Parentheses, brackets, closure parameters, strings
+and comments keep their oxblade expression syntax. Each pipe takes a literal filter name, and a colon
+starts a comma-separated argument list. A filtered echo can span lines or appear in an interpolated
+component attribute. See the [migration guide](docs/migrating-from-php.md) for syntax and output details.
 
 ## Installation and configuration
 
@@ -172,18 +88,18 @@ Add the crate and the engine:
 
 ```toml
 [dependencies]
-oxblade-filters = "0.2"
+oxblade-filters = "0.3"
 oxblade = "0.6"
 ```
 
 Then call `oxblade_filters::blade::register` on your `oxblade::engine::EnvironmentBuilder`, with the
-filters the templates may name, as the quick start does. There is no configuration.
+filters the templates may name, as the quick start does. The default registry is ready to use.
 
 In a Laravel for Rust application, turn on the `laravel` feature:
 
 ```toml
 [dependencies]
-oxblade-filters = { version = "0.2", features = ["laravel"] }
+oxblade-filters = { version = "0.3", features = ["laravel"] }
 oxblade-laravel = "0.6"
 laravel-rust = { version = "0.3", default-features = false }
 ```
@@ -207,17 +123,28 @@ Every `.blade.html` view can then use pipe filters, and `cargo run -- blade:chec
 | Feature | Default | What it adds |
 | --- | --- | --- |
 | `blade` | on | `Filters`, `blade::register`, the built-ins and the `Str` filters, and the `oxblade` dependency |
-| `laravel` | off | `FiltersServiceProvider`, and the `oxblade-laravel` and `laravel-rust` dependencies; turns on `blade` |
+| `laravel` | off | `FiltersServiceProvider` for registering filters in Laravel for Rust. Enables `blade`. |
+| `purifier` | off | `purify` with the standalone HTML sanitizer. Enables `blade`. |
+| `laravel-purifier` | off | Resolves the application's purifier service for Laravel views. Enables `laravel` and `purifier`. |
 
 With `default-features = false`, `pipe::rewrite` and the error types are still there.
 
 The two helpers the lowering calls, `oxblade_filters::pipe` and `oxblade_filters::echo`, have reserved
 names: application code that registers a helper of one of them after the package's registration replaces
-it. A filter returns plain text, which the echo escapes; a custom filter is application code and may
-return trusted HTML. The [security notes](docs/security.md) list the guarantees.
+it. Plain-text results are escaped. A custom filter may return trusted HTML. The [security notes](docs/security.md) list the guarantees.
 
 The [guide](docs/index.md) explains the syntax, the built-ins, the `Str` filters, how to write a custom
 filter, the Laravel setup, and how to move a template from PHP.
+
+## Sanitizing rich HTML
+
+Enable `purifier` to use `{{ body | purify }}` with the default policy, or
+`{{ comment | purify:'comments' }}` with a configured profile. The filter returns sanitized markup
+for an HTML element body. See the [purifier setup](docs/filters.md#purifying-html) and
+[security boundaries](docs/security.md#html-purification).
+
+In Laravel for Rust, enable `laravel-purifier` and add `PurifierServiceProvider` to use the container's
+configured service. [Laravel setup](docs/laravel.md#html-purification)
 
 ## Compatibility
 
@@ -230,7 +157,7 @@ filter, the Laravel setup, and how to move a template from PHP.
 It needs `oxblade` 0.6 and, with the `laravel` feature, `oxblade-laravel` 0.6. Rust edition 2024.
 
 <!-- kit:counts -->
-55 tests · 546 PHP fixtures · 2 fuzz targets (counted by `kit readme`)
+63 tests · 546 PHP fixtures · 2 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->

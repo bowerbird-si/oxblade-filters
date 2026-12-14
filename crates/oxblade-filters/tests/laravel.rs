@@ -123,3 +123,87 @@ async fn a_missing_filter_fails_the_render_and_names_it() -> Result<(), Box<dyn 
     assert!(error.to_string().contains("nope"), "{error}");
     Ok(())
 }
+
+#[cfg(feature = "laravel-purifier")]
+mod purifier {
+    use laravel_rust_purifier::{DirectiveMap, PurifierConfig, PurifierServiceProvider};
+
+    use super::*;
+
+    #[tokio::test]
+    async fn uses_the_container_policy_with_either_provider_order() {
+        for engine_first in [false, true] {
+            let root = tempfile::tempdir().unwrap();
+            write_page(&root, "{{ body | purify }} / {{ comment | purify:'comments' }}");
+            let profile =
+                |tag: &str| DirectiveMap::from_iter([("HTML.Allowed".into(), tag.to_owned().into())]);
+            let config = PurifierConfig::default()
+                .with_profile("default", profile("b"))
+                .with_profile("comments", profile("i"));
+            let app = Application::configure()
+                .for_testing(root.path())
+                .with_config(move |app, _| {
+                    app.set(config);
+                })
+                .with_providers(|providers| {
+                    let engine = BladeServiceProvider::new(|_| BladeEngine::new());
+                    if engine_first {
+                        providers.add(engine);
+                        providers.add(PurifierServiceProvider);
+                        providers.add(FiltersServiceProvider::new(Filters::new()));
+                    } else {
+                        providers.add(FiltersServiceProvider::new(Filters::new()));
+                        providers.add(PurifierServiceProvider);
+                        providers.add(engine);
+                    }
+                })
+                .create();
+            app.boot().await.unwrap();
+
+            let html = app
+                .scope(async || {
+                    view(
+                        "page",
+                        serde_json::json!({
+                            "body": "<script>alert(1)</script><b>hi</b><i>bye</i>",
+                            "comment": "<b>hi</b><i>bye</i>",
+                        }),
+                    )
+                    .render()
+                    .unwrap()
+                    .into_string()
+                })
+                .await;
+            assert_eq!(html, "<b>hi</b>bye / hi<i>bye</i>");
+        }
+    }
+
+    #[tokio::test]
+    async fn a_missing_container_service_fails_the_purify_echo() {
+        let root = tempfile::tempdir().unwrap();
+        let app = app(&root, "{{ '<b>hello</b>' | purify }}");
+        app.boot().await.unwrap();
+        let error = render(&app).await.unwrap_err();
+        assert!(
+            error.to_string().contains("Register PurifierServiceProvider"),
+            "{error}"
+        );
+    }
+
+    #[tokio::test]
+    async fn an_unknown_container_profile_fails_the_purify_echo() {
+        let root = tempfile::tempdir().unwrap();
+        write_page(&root, "{{ '<b>hello</b>' | purify:'missing' }}");
+        let app = Application::configure()
+            .for_testing(root.path())
+            .with_providers(|providers| {
+                providers.add(FiltersServiceProvider::new(Filters::new()));
+                providers.add(PurifierServiceProvider);
+                providers.add(BladeServiceProvider::new(|_| BladeEngine::new()));
+            })
+            .create();
+        app.boot().await.unwrap();
+        let error = render(&app).await.unwrap_err();
+        assert!(error.to_string().contains("unknown profile"), "{error}");
+    }
+}
