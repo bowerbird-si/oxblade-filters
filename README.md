@@ -10,8 +10,8 @@ Rust port of [`conedevelopment/blade-filters`](https://github.com/conedevelopmen
 
 ```toml
 [dependencies]
-oxblade-filters = "0.3"
-oxblade = "0.6"
+oxblade-filters = "0.4"
+oxblade = "0.7"
 ```
 
 ```rust
@@ -88,8 +88,8 @@ Add the crate and the engine:
 
 ```toml
 [dependencies]
-oxblade-filters = "0.3"
-oxblade = "0.6"
+oxblade-filters = "0.4"
+oxblade = "0.7"
 ```
 
 Then call `oxblade_filters::blade::register` on your `oxblade::engine::EnvironmentBuilder`, with the
@@ -99,9 +99,9 @@ In a Laravel for Rust application, turn on the `laravel` feature:
 
 ```toml
 [dependencies]
-oxblade-filters = { version = "0.3", features = ["laravel"] }
-oxblade-laravel = "0.6"
-laravel-rust = { version = "0.3", default-features = false }
+oxblade-filters = { version = "0.4", features = ["laravel"] }
+oxblade-laravel = "0.7"
+laravel-rust = { version = "0.4", default-features = false }
 ```
 
 and add the provider next to oxblade-laravel's:
@@ -151,10 +151,10 @@ configured service. [Laravel setup](docs/laravel.md#html-purification)
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `oxblade-filters` | `laravel-rust` 0.3 | 0.3.0 | 0.3.0 | 1.99 |
+| `oxblade-filters` | `laravel-rust` 0.4 | 0.4.0 | 0.4.0 | 1.99 |
 <!-- /kit:compatibility -->
 
-It needs `oxblade` 0.6 and, with the `laravel` feature, `oxblade-laravel` 0.6. Rust edition 2024.
+It needs `oxblade` 0.7 and, with the `laravel` feature, `oxblade-laravel` 0.6. Rust edition 2024.
 
 <!-- kit:counts -->
 63 tests · 546 PHP fixtures · 2 fuzz targets (counted by `kit readme`)
