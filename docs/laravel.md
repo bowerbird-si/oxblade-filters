@@ -8,9 +8,9 @@ Turn on the `laravel` feature:
 
 ```toml
 [dependencies]
-oxblade-filters = { version = "0.3", features = ["laravel"] }
-oxblade-laravel = "0.6"
-laravel-rust = { version = "0.3", default-features = false }
+oxblade-filters = { version = "0.5", features = ["laravel"] }
+oxblade-laravel = "0.8"
+laravel-rust = { version = "0.5", default-features = false }
 ```
 
 Add `FiltersServiceProvider` next to `BladeServiceProvider`. Laravel for Rust has no package discovery,
@@ -64,8 +64,8 @@ Enable `laravel-purifier` to use the purifier resolved from your Laravel applica
 This feature enables both `laravel` and `purifier`.
 
 ```toml
-oxblade-filters = { version = "0.3", features = ["laravel-purifier"] }
-laravel-rust-purifier = "0.2.1"
+oxblade-filters = { version = "0.5", features = ["laravel-purifier"] }
+laravel-rust-purifier = "0.4"
 ```
 
 Add `laravel_rust_purifier::PurifierServiceProvider` alongside `FiltersServiceProvider` and

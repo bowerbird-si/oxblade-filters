@@ -182,7 +182,7 @@ Enable `purifier` to register `purify` on every standalone `Filters` registry, i
 `Filters::new()`. The name is reserved while this feature is enabled.
 
 ```toml
-oxblade-filters = { version = "0.3", features = ["purifier"] }
+oxblade-filters = { version = "0.5", features = ["purifier"] }
 ```
 
 ```blade
@@ -191,7 +191,7 @@ oxblade-filters = { version = "0.3", features = ["purifier"] }
 ```
 
 The first echo uses the default policy. The second selects a profile named `comments`, which you
-must configure. To supply profiles, depend on `laravel-rust-purifier-core` 0.2.1 or later on the 0.2
+must configure. To supply profiles, depend on `laravel-rust-purifier-core` 0.4 or later on the 0.4
 line and pass a configured `Purifier` to `Filters::with_purifier`.
 
 ```rust

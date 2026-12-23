@@ -22,11 +22,11 @@ purifier = ["blade", "dep:laravel-rust-purifier-core"]
 laravel-purifier = ["laravel", "purifier", "dep:laravel-rust-purifier"]
 
 [dependencies]
-laravel-rust = { version = "0.4", default-features = false, optional = true }
-laravel-rust-purifier = { version = "0.3", optional = true }
-laravel-rust-purifier-core = { version = "0.3", optional = true }
-oxblade = { version = "0.7", optional = true }
-oxblade-laravel = { version = "0.7", optional = true }
+laravel-rust = { version = "0.5", default-features = false, optional = true }
+laravel-rust-purifier = { version = "0.4", optional = true }
+laravel-rust-purifier-core = { version = "0.4", optional = true }
+oxblade = { version = "0.8", optional = true }
+oxblade-laravel = { version = "0.8", optional = true }
 
 [dev-dependencies]
 serde = { version = "1", features = ["derive"] }

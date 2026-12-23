@@ -8,11 +8,11 @@ Add the crate and oxblade for the engine:
 
 ```toml
 [dependencies]
-oxblade-filters = "0.4"
-oxblade = "0.7"
+oxblade-filters = "0.5"
+oxblade = "0.8"
 ```
 
-The crate needs `oxblade` 0.7, Rust edition 2024 and Rust 1.99 or later.
+The crate needs `oxblade` 0.8, Rust edition 2024 and Rust 1.99 or later.
 
 ## First render
 

@@ -1,7 +1,7 @@
 # oxblade-filters
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/oxblade-filters/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/oxblade-filters/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/oxblade-filters?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/oxblade-filters) [![docs.rs](https://img.shields.io/docsrs/oxblade-filters?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/oxblade-filters) [![PHP parity: core](https://img.shields.io/badge/parity-core%20%C2%B7%20546%20fixtures-green?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/oxblade-filters/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/oxblade-filters/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/oxblade-filters?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/oxblade-filters) [![docs.rs](https://img.shields.io/docsrs/oxblade-filters?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/oxblade-filters) [![PHP parity: core](https://img.shields.io/badge/parity-core%20%C2%B7%20546%20fixtures-green?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![Discord](https://img.shields.io/badge/community-Discord-5865F2?style=flat&logo=discord)](https://bowerbird.si/community)
 <!-- /kit:badges -->
 
 Rust port of [`conedevelopment/blade-filters`](https://github.com/conedevelopment/blade-filters): pipe filters inside Blade echoes, such as `{{ name | upper }}`, with built-in and custom filters, for [oxblade](https://github.com/bowerbird-si/oxblade), the Blade template engine for Laravel for Rust. A regular echo may carry a chain of filters after its value: `{{ '  jane ' | trim | ucfirst }}` prints `Jane`, and `{{ price | currency:'EUR' }}` prints `EUR 17.99`. It is for templates that move from Laravel's Blade to oxblade and use pipe filters, with behaviour checked against cases that PHP renders.
@@ -10,8 +10,8 @@ Rust port of [`conedevelopment/blade-filters`](https://github.com/conedevelopmen
 
 ```toml
 [dependencies]
-oxblade-filters = "0.4"
-oxblade = "0.7"
+oxblade-filters = "0.5"
+oxblade = "0.8"
 ```
 
 ```rust
@@ -88,8 +88,8 @@ Add the crate and the engine:
 
 ```toml
 [dependencies]
-oxblade-filters = "0.4"
-oxblade = "0.7"
+oxblade-filters = "0.5"
+oxblade = "0.8"
 ```
 
 Then call `oxblade_filters::blade::register` on your `oxblade::engine::EnvironmentBuilder`, with the
@@ -99,9 +99,9 @@ In a Laravel for Rust application, turn on the `laravel` feature:
 
 ```toml
 [dependencies]
-oxblade-filters = { version = "0.4", features = ["laravel"] }
-oxblade-laravel = "0.7"
-laravel-rust = { version = "0.4", default-features = false }
+oxblade-filters = { version = "0.5", features = ["laravel"] }
+oxblade-laravel = "0.8"
+laravel-rust = { version = "0.5", default-features = false }
 ```
 
 and add the provider next to oxblade-laravel's:
@@ -151,10 +151,10 @@ configured service. [Laravel setup](docs/laravel.md#html-purification)
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `oxblade-filters` | `laravel-rust` 0.4 | 0.4.0 | 0.4.0 | 1.99 |
+| `oxblade-filters` | `laravel-rust` 0.5 | 0.5.0 | 0.5.0 | 1.99 |
 <!-- /kit:compatibility -->
 
-It needs `oxblade` 0.7 and, with the `laravel` feature, `oxblade-laravel` 0.6. Rust edition 2024.
+It needs `oxblade` 0.8 and, with the `laravel` feature, `oxblade-laravel` 0.8. Rust edition 2024.
 
 <!-- kit:counts -->
 63 tests · 546 PHP fixtures · 2 fuzz targets (counted by `kit readme`)
