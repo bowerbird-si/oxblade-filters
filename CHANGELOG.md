@@ -6,6 +6,35 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-27
+
+Requires `oxblade` 0.9 (was 0.8), `laravel-rust` 0.7 (was 0.5) and, with the `purifier` and `laravel-purifier` features, `laravel-rust-purifier` and `laravel-rust-purifier-core` 0.5 (was 0.4).
+
+### Changed
+
+- **Breaking:** requires `oxblade` 0.9 (was 0.8) and `laravel-rust` 0.7 (was 0.5).
+- **Breaking:** the `purifier` feature requires `laravel-rust-purifier-core` 0.5 (was 0.4), and `laravel-purifier` requires `laravel-rust-purifier` 0.5 (was 0.4).
+
+### Migration from 0.5
+Update your dependencies in `Cargo.toml`. With the `purifier` or `laravel-purifier` feature, update `laravel-rust-purifier` and `laravel-rust-purifier-core` to `"0.5"` as well.
+Before:
+
+```toml
+[dependencies]
+oxblade = "0.8"
+laravel-rust = "0.5"
+oxblade-filters = "0.5"
+```
+
+After:
+
+```toml
+[dependencies]
+oxblade = "0.9"
+laravel-rust = "0.7"
+oxblade-filters = "0.6"
+```
+
 ## [0.5.0] - 2026-12-23
 
 Requires `oxblade` 0.8 (was 0.7), `laravel-rust` 0.5 (was 0.4) and, with the `purifier` and `laravel-purifier` features, `laravel-rust-purifier` and `laravel-rust-purifier-core` 0.4 (was 0.3).
